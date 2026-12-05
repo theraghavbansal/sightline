@@ -33,33 +33,32 @@ function safeTokenMatch(provided: string, expected: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-/**
- * Guards sensitive mutating endpoints (provider key vault & costly evaluations):
- * - If SIGHTLINE_ADMIN_TOKEN is configured, requires matching Bearer or x-sightline-admin-token header.
- * - If bound to a non-loopback host without SIGHTLINE_ADMIN_TOKEN, blocks mutating access by default.
- */
-export async function requireProtectedMutationGuard(
+function getProvidedAdminToken(req: FastifyRequest): string {
+  const headerToken =
+    typeof req.headers['x-sightline-admin-token'] === 'string'
+      ? req.headers['x-sightline-admin-token'].trim()
+      : '';
+  const authHeader =
+    typeof req.headers.authorization === 'string' ? req.headers.authorization.trim() : '';
+  const bearerToken = authHeader.toLowerCase().startsWith('bearer ')
+    ? authHeader.slice(7).trim()
+    : '';
+  return headerToken || bearerToken;
+}
+
+async function enforceAdminOrLoopbackAccess(
   req: FastifyRequest,
   reply: FastifyReply,
+  scopeLabel: string,
 ): Promise<void> {
   const configuredToken = process.env.SIGHTLINE_ADMIN_TOKEN?.trim();
   const bindHost = process.env.HOST ?? '127.0.0.1';
 
   if (configuredToken) {
-    const headerToken =
-      typeof req.headers['x-sightline-admin-token'] === 'string'
-        ? req.headers['x-sightline-admin-token'].trim()
-        : '';
-    const authHeader =
-      typeof req.headers.authorization === 'string' ? req.headers.authorization.trim() : '';
-    const bearerToken = authHeader.toLowerCase().startsWith('bearer ')
-      ? authHeader.slice(7).trim()
-      : '';
-    const candidate = headerToken || bearerToken;
-
+    const candidate = getProvidedAdminToken(req);
     if (!candidate || !safeTokenMatch(candidate, configuredToken)) {
       return reply.code(401).send({
-        error: 'Unauthorized: valid SIGHTLINE_ADMIN_TOKEN required for this endpoint.',
+        error: `Unauthorized: valid SIGHTLINE_ADMIN_TOKEN required for ${scopeLabel}.`,
       });
     }
     return;
@@ -68,10 +67,33 @@ export async function requireProtectedMutationGuard(
   // No admin token set: only permit loopback client requests on a loopback bind
   if (!isLoopbackAddress(bindHost) || !isLoopbackAddress(req.ip)) {
     return reply.code(403).send({
-      error:
-        'Forbidden: Set SIGHTLINE_ADMIN_TOKEN before exposing provider-vault or evaluation endpoints beyond localhost.',
+      error: `Forbidden: Set SIGHTLINE_ADMIN_TOKEN before exposing ${scopeLabel} beyond localhost.`,
     });
   }
+}
+
+/**
+ * Guards mutating endpoints (run control, generation, validation, replay, provider keys, evals):
+ * - If SIGHTLINE_ADMIN_TOKEN is configured, requires matching Bearer or x-sightline-admin-token header.
+ * - If bound to a non-loopback host without SIGHTLINE_ADMIN_TOKEN, blocks mutating access by default.
+ */
+export async function requireProtectedMutationGuard(
+  req: FastifyRequest,
+  reply: FastifyReply,
+): Promise<void> {
+  return enforceAdminOrLoopbackAccess(req, reply, 'mutating endpoints');
+}
+
+/**
+ * Guards benchmark read/data-access endpoints (runs, tasks, scenes, ground truth, exports, SSE):
+ * - Allows zero-config loopback browsing on 127.0.0.1 when SIGHTLINE_ADMIN_TOKEN is unset.
+ * - Fails closed with 401/403 whenever bound beyond loopback or when SIGHTLINE_ADMIN_TOKEN is enabled.
+ */
+export async function requireProtectedReadGuard(
+  req: FastifyRequest,
+  reply: FastifyReply,
+): Promise<void> {
+  return enforceAdminOrLoopbackAccess(req, reply, 'benchmark data endpoints');
 }
 
 export function createSlidingWindowRateLimiter(maxRequestsPerMinute: number) {

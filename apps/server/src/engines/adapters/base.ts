@@ -20,19 +20,14 @@ export interface ModelAdapter {
   evaluate(input: AdapterEvaluateInput): Promise<RawModelAdapterOutput>;
 }
 
-export function buildFairEvaluationPrompt(questionText: string, answerType: AnswerType, textOnlyMode: boolean): {
+function assembleEvaluationPrompt(
+  questionText: string,
+  answerFormatHint: string,
+  textOnlyMode: boolean,
+): {
   promptText: string;
   promptHash: string;
 } {
-  const answerFormatHint =
-    answerType === 'boolean'
-      ? 'boolean (`true` or `false`)'
-      : answerType === 'integer'
-        ? 'integer (e.g., `3`)'
-        : answerType === 'abstain'
-          ? 'string/boolean OR `null` with `"abstained": true` if visual evidence is insufficient'
-          : 'exact short entity label shown on the map (e.g., `"W1"`, `"A"`, `"B"`)';
-
   const modeNote = textOnlyMode
     ? '[TEXT-ONLY CONTROL: No image is provided. If the question cannot be verified without visual evidence, set "abstained": true and "answer": null.]'
     : 'Inspect the attached top-down warehouse CAD image carefully.';
@@ -49,6 +44,33 @@ export function buildFairEvaluationPrompt(questionText: string, answerType: Answ
 
   const promptHash = createHash('sha256').update(promptText).digest('hex');
   return { promptText, promptHash };
+}
+
+export function buildFairEvaluationPrompt(questionText: string, answerType: AnswerType, textOnlyMode: boolean): {
+  promptText: string;
+  promptHash: string;
+} {
+  const answerFormatHint =
+    answerType === 'boolean'
+      ? 'boolean (`true` or `false`)'
+      : answerType === 'integer'
+        ? 'integer (e.g., `3`)'
+        : answerType === 'abstain'
+          ? 'string/boolean OR `null` with `"abstained": true` if visual evidence is insufficient'
+          : 'exact short entity label shown on the map (e.g., `"W1"`, `"A"`, `"B"`)';
+
+  return assembleEvaluationPrompt(questionText, answerFormatHint, textOnlyMode);
+}
+
+export function buildFairEvaluationPromptTemplate(textOnlyMode = false): {
+  promptText: string;
+  promptHash: string;
+} {
+  return assembleEvaluationPrompt(
+    '<question>',
+    '<dynamic per task answerType: boolean (`true` or `false`) | integer (e.g., `3`) | entity_id (`"W1"`, `"A"`, `"B"`, ...) | abstain>',
+    textOnlyMode,
+  );
 }
 
 /**

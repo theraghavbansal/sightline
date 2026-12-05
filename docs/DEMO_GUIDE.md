@@ -17,7 +17,7 @@ npm run demo
 
 > **CLI Demo vs. Flagship Benchmark Scope:**
 > - **CLI Quick Demo (`npm run demo`):** Generates **53 scenes & 53 tasks** (`3` tasks/category × `9` categories + `12` counterfactual pairs + `2` warm-up tasks; **50 valid scored tasks** after excluding `1` ambiguous tie) in ~35–45 seconds.
-> - **Flagship Benchmark (`run_demo_flagship_01`, auto-seeded on first server boot / `npm run seed`):** Generates **138 total tasks** (`10` tasks/category × `9` categories + `24` counterfactual pairs + `2` warm-up tasks; **131 valid scored tasks** after excluding `5` invalid tasks).
+> - **Flagship Benchmark (`run_demo_flagship_01`, auto-seeded on first server boot / `npm run seed`):** Generates **138 total tasks** (`10` tasks/category × `9` categories = `90`, plus `23` valid of `24` configured counterfactual pairs = `46` paired tasks [`1` pair dropped pre-insertion by counterfactual contract validation], plus `2` un-scored calibration warm-up tasks). Excluding the `2` un-scored warm-up tasks leaves **`136` candidate tasks**, and excluding `5` invalid candidate tasks yields **`131` valid scored tasks**.
 
 What `npm run demo` demonstrates live:
 1. **[1/5 CONFIGURE]** Creates a reproducible run manifest (`seed = 20261205`, prompt SHA-256 hash).

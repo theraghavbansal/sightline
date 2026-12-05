@@ -11,8 +11,8 @@
     "scoringRule": "1.1.0",
     "promptTemplate": "v1.0-concise-json"
   },
-  "promptTemplate": "You are being evaluated on a visual reasoning benchmark (SIGHTLINE).\nInspect the attached top-down warehouse CAD image carefully.\nReturn ONLY a single valid JSON object with exact schema: {\"answer\": <value_or_null>, \"abstained\": <boolean>}.\nExpected answer type: boolean (`true` or `false`).\nDo not include chain-of-thought, markdown fences, or extra keys.\nIf the target object is completely occluded or visual evidence is missing, set \"abstained\": true and \"answer\": null.\nQuestion: <question>",
-  "promptHash": "e7e501d821b59716f81e928d07c0f0921c155e01e09a9bb4ff2d5917fd8fc818",
+  "promptTemplate": "You are being evaluated on a visual reasoning benchmark (SIGHTLINE).\nInspect the attached top-down warehouse CAD image carefully.\nReturn ONLY a single valid JSON object with exact schema: {\"answer\": <value_or_null>, \"abstained\": <boolean>}.\nExpected answer type: <dynamic per task answerType: boolean (`true` or `false`) | integer (e.g., `3`) | entity_id (`\"W1\"`, `\"A\"`, `\"B\"`, ...) | abstain>.\nDo not include chain-of-thought, markdown fences, or extra keys.\nIf the target object is completely occluded or visual evidence is missing, set \"abstained\": true and \"answer\": null.\nQuestion: <question>",
+  "promptHash": "cabbb713e1b84b360bc33d57c98bf733125b0b51359577f0da8a3afddbef3b61",
   "config": {
     "name": "Flagship Warehouse Crash-Test Run",
     "seed": 20261205,
@@ -87,6 +87,7 @@
   "disclosures": [
     "Synthetic 2D CAD warehouse scenes only; does not certify real-world industrial safety.",
     "Reference answers computed deterministically from SceneGraph & un-antialiased pixel masks.",
-    "Ground truth is strictly hidden from model adapters."
+    "Ground truth is strictly hidden from model adapters.",
+    "Expected answer type in the prompt is injected dynamically per task (boolean | integer | entity_id | abstain) via buildFairEvaluationPrompt and hashed per evaluation request; legacy pre-fix manifests displayed the boolean example hash prefix e7e501d821b59716."
   ]
 }

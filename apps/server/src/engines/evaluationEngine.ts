@@ -13,7 +13,10 @@ import {
   type TaskCategory,
 } from '../types/domain.ts';
 import type { SightlineRepository, StoredSceneRecord } from '../db/repository.ts';
-import { buildFairEvaluationPrompt } from './adapters/base.ts';
+import {
+  buildFairEvaluationPrompt,
+  buildFairEvaluationPromptTemplate,
+} from './adapters/base.ts';
 import { getAdapterById, getRegisteredAdapters } from './adapters/registry.ts';
 import { computeRunAnalytics, type RunAnalyticsResult } from './analyticsEngine.ts';
 import { buildCounterfactualPair } from './counterfactualEngine.ts';
@@ -146,7 +149,7 @@ export function createBenchmarkRun(
     repo.upsertModel(m);
   }
 
-  const samplePrompt = buildFairEvaluationPrompt('<question>', 'boolean', false);
+  const promptTemplateInfo = buildFairEvaluationPromptTemplate(false);
 
   const manifest: RunManifest = {
     runId,
@@ -154,14 +157,15 @@ export function createBenchmarkRun(
     createdAt,
     seed: config.seed,
     versions: { ...ENGINE_VERSIONS },
-    promptTemplate: samplePrompt.promptText,
-    promptHash: samplePrompt.promptHash,
+    promptTemplate: promptTemplateInfo.promptText,
+    promptHash: promptTemplateInfo.promptHash,
     config,
     models,
     disclosures: [
       'Synthetic 2D CAD warehouse scenes only; does not certify real-world industrial safety.',
       'Reference answers computed deterministically from SceneGraph & un-antialiased pixel masks.',
       'Ground truth is strictly hidden from model adapters.',
+      'Expected answer type in the prompt is injected dynamically per task (boolean | integer | entity_id | abstain) via buildFairEvaluationPrompt and hashed per request.',
     ],
   };
 

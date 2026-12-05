@@ -1,0 +1,163 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { createSightlineApp } from '../index.ts';
+import { buildFairEvaluationPromptTemplate } from '../engines/adapters/base.ts';
+import { buildDefaultDemoConfig, createBenchmarkRun } from '../engines/evaluationEngine.ts';
+import { openSightlineDb } from '../db/schema.ts';
+import { SightlineRepository } from '../db/repository.ts';
+
+test('Prompt template metadata declares parameterized per-task answer types', () => {
+  const tpl = buildFairEvaluationPromptTemplate(false);
+  assert.ok(tpl.promptText.includes('boolean'));
+  assert.ok(tpl.promptText.includes('integer'));
+  assert.ok(tpl.promptText.includes('entity_id'));
+  assert.ok(tpl.promptText.includes('abstain'));
+  assert.equal(tpl.promptHash.length, 64);
+
+  const tmpDir = mkdtempSync(join(tmpdir(), 'sightline-prompt-tpl-'));
+  const db = openSightlineDb(join(tmpDir, 'test.db'));
+  try {
+    const repo = new SightlineRepository(db);
+    const run = createBenchmarkRun(repo, buildDefaultDemoConfig(101, 'Template Check'));
+    assert.equal(run.manifest.promptTemplate, tpl.promptText);
+    assert.equal(run.manifest.promptHash, tpl.promptHash);
+    assert.ok(
+      run.manifest.disclosures.some((d) => d.includes('buildFairEvaluationPrompt')),
+      'Manifest disclosures should document dynamic answerType prompt injection',
+    );
+  } finally {
+    db.close();
+    rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
+});
+
+test('Deployment security: non-loopback host without SIGHTLINE_ADMIN_TOKEN blocks mutations and data reads', async () => {
+  const tmpDir = mkdtempSync(join(tmpdir(), 'sightline-sec-open-'));
+  const prevHost = process.env.HOST;
+  const prevToken = process.env.SIGHTLINE_ADMIN_TOKEN;
+  delete process.env.SIGHTLINE_ADMIN_TOKEN;
+  process.env.HOST = '0.0.0.0';
+
+  const { app, db } = await createSightlineApp({
+    dbPath: join(tmpDir, 'sec.db'),
+    assetsDir: join(tmpDir, 'assets'),
+    seedDemoOnEmpty: false,
+  });
+
+  try {
+    const health = await app.inject({ method: 'GET', url: '/api/health' });
+    assert.equal(health.statusCode, 200);
+
+    for (const req of [
+      { method: 'GET' as const, url: '/api/runs' },
+      { method: 'GET' as const, url: '/api/tasks/nonexistent' },
+      { method: 'GET' as const, url: '/assets/sample_scene.png' },
+      { method: 'POST' as const, url: '/api/runs', payload: {} },
+      { method: 'POST' as const, url: '/api/runs/demo/generate' },
+      { method: 'POST' as const, url: '/api/runs/demo/validate' },
+      { method: 'POST' as const, url: '/api/runs/demo/pause' },
+      { method: 'POST' as const, url: '/api/preview/scene', payload: { seed: 1 } },
+      { method: 'POST' as const, url: '/api/runs/demo/verify-export' },
+      { method: 'POST' as const, url: '/api/audit/verify-bundle' },
+    ]) {
+      const res = await app.inject(req);
+      assert.equal(res.statusCode, 403, `${req.method} ${req.url} should return 403 without token on 0.0.0.0`);
+    }
+  } finally {
+    await app.close();
+    db.close();
+    rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    if (prevHost === undefined) delete process.env.HOST;
+    else process.env.HOST = prevHost;
+    if (prevToken === undefined) delete process.env.SIGHTLINE_ADMIN_TOKEN;
+    else process.env.SIGHTLINE_ADMIN_TOKEN = prevToken;
+  }
+});
+
+test('Deployment security: SIGHTLINE_ADMIN_TOKEN enforces bearer/header auth on reads and run mutations', async () => {
+  const tmpDir = mkdtempSync(join(tmpdir(), 'sightline-sec-token-'));
+  const prevHost = process.env.HOST;
+  const prevToken = process.env.SIGHTLINE_ADMIN_TOKEN;
+  process.env.HOST = '0.0.0.0';
+  process.env.SIGHTLINE_ADMIN_TOKEN = 'test-secret-token-value';
+
+  const { app, db } = await createSightlineApp({
+    dbPath: join(tmpDir, 'sec-token.db'),
+    assetsDir: join(tmpDir, 'assets'),
+    seedDemoOnEmpty: false,
+  });
+
+  try {
+    // Missing or wrong credentials -> 401
+    for (const req of [
+      { method: 'GET' as const, url: '/api/runs' },
+      { method: 'POST' as const, url: '/api/runs', payload: {} },
+      { method: 'POST' as const, url: '/api/runs/run_1/generate' },
+      { method: 'POST' as const, url: '/api/runs/run_1/validate' },
+      { method: 'POST' as const, url: '/api/runs/run_1/pause' },
+      { method: 'POST' as const, url: '/api/preview/scene', payload: { seed: 1 } },
+    ]) {
+      const noAuth = await app.inject(req);
+      assert.equal(noAuth.statusCode, 401, `${req.method} ${req.url} without token should return 401`);
+      const badAuth = await app.inject({
+        ...req,
+        headers: { 'x-sightline-admin-token': 'wrong-token' },
+      });
+      assert.equal(badAuth.statusCode, 401, `${req.method} ${req.url} with bad token should return 401`);
+    }
+
+    // Valid Bearer / x-sightline-admin-token succeeds
+    const authHeaders = { authorization: 'Bearer test-secret-token-value' };
+    const createRes = await app.inject({
+      method: 'POST',
+      url: '/api/runs',
+      headers: authHeaders,
+      payload: {
+        name: 'Auth Guard Test Run',
+        seed: 777,
+        tasksPerCategory: 1,
+        counterfactualPairs: 0,
+        warmupCount: 0,
+        modelIds: ['sim:cv-spatial-alpha'],
+      },
+    });
+    assert.equal(createRes.statusCode, 201);
+    const created = createRes.json() as { runId: string };
+    const runId = created.runId;
+
+    const listRes = await app.inject({ method: 'GET', url: '/api/runs', headers: authHeaders });
+    assert.equal(listRes.statusCode, 200);
+
+    const genRes = await app.inject({
+      method: 'POST',
+      url: `/api/runs/${runId}/generate`,
+      headers: { 'x-sightline-admin-token': 'test-secret-token-value' },
+    });
+    assert.equal(genRes.statusCode, 200);
+
+    const valRes = await app.inject({
+      method: 'POST',
+      url: `/api/runs/${runId}/validate`,
+      headers: authHeaders,
+    });
+    assert.equal(valRes.statusCode, 200);
+
+    const ctlRes = await app.inject({
+      method: 'POST',
+      url: `/api/runs/${runId}/pause`,
+      headers: authHeaders,
+    });
+    assert.equal(ctlRes.statusCode, 200);
+  } finally {
+    await app.close();
+    db.close();
+    rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    if (prevHost === undefined) delete process.env.HOST;
+    else process.env.HOST = prevHost;
+    if (prevToken === undefined) delete process.env.SIGHTLINE_ADMIN_TOKEN;
+    else process.env.SIGHTLINE_ADMIN_TOKEN = prevToken;
+  }
+});

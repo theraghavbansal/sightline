@@ -73,8 +73,8 @@ flowchart LR
 
 ## Flagship Benchmark Snapshot (`run_demo_flagship_01`, `seed = 20261205`)
 
-- **Dataset Validation:** `136` generated tasks → **`131` valid tasks** (`5` automatically rejected and excluded: `1` ambiguous geometric tie with `margin = 7.84 px < 10 px` and `4` scene collision failures). Answer priors balanced (`majorityClassBaseline = 48.1%`).
-- **Counterfactual Pairs:** `14` answer-changing pairs + `9` irrelevant-change invariance pairs.
+- **Dataset Validation:** `138` total generated tasks (`2` calibration warm-up tasks excluded before scoring + `136` non-warm-up candidate tasks) → **`131` valid scored tasks** (`5` non-warm-up tasks automatically rejected and excluded: `1` ambiguous geometric tie with `margin = 7.84 px < 10 px` and `4` scene collision failures). Answer priors balanced (`majorityClassBaseline = 48.1%`).
+- **Counterfactual Pairs:** **`23` valid instantiated pairs** (`14` answer-changing pairs + `9` irrelevant-change invariance pairs = `46` paired tasks). `manifest.config.counterfactualPairs` configures `24` candidate pairs; `1` pair (`shift_nearest_candidate`, cycle slot 3) was dropped pre-insertion by `buildCounterfactualPair` contract checks before scoring, while all `23` inserted pairs (`46/46` tasks) passed validation.
 
 | Model | Type | Accuracy (`k/n`) | 95% Wilson CI | CF Sensitivity | Invariance | Abstention Recall |
 |---|---|---|---|---|---|---|
@@ -87,7 +87,7 @@ flowchart LR
 
 ### Live Frontier VLM Evaluation (`qwen/qwen2.5-vl-72b-instruct` via OpenRouter)
 
-- **Run ID & Model:** `run_live_vlm_eval` · `openrouter:qwen/qwen2.5-vl-72b-instruct` (`openai_compatible` adapter, `seed = 20261205`, prompt SHA-256 `e7e501d821b59716...`).
+- **Run ID & Model:** `run_live_vlm_eval` · `openrouter:qwen/qwen2.5-vl-72b-instruct` (`openai_compatible` adapter, `seed = 20261205`, parameterized prompt template SHA-256 `cabbb713e1b84b36...`; per-task prompts dynamically inject `answerType: boolean | integer | entity_id | abstain`).
 - **Scope & API Health:** `34` tasks generated → **`33` valid scored tasks** (`1` rejected pre-scoring), **`0` API errors**, `1` invalid JSON/alias format error.
 - **Observed Live Metrics:**
   - **Accuracy:** **66.7%** (`22/33`, 95% Wilson CI `[49.6%, 80.3%]`)
@@ -137,26 +137,26 @@ npm run demo
 # Option 2: Live external VLM evaluation (60 tasks; requires GEMINI_API_KEY, OPENROUTER_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY in .env)
 npm run eval:live
 
-# Option 3: Interactive full-stack development mode (API :3001 + Vite UI :5173; auto-seeds 138 flagship tasks / 131 valid)
+# Option 3: Interactive full-stack development mode (API :3001 + Vite UI :5173; auto-seeds 138 flagship tasks: 2 warm-up + 136 candidate -> 131 valid)
 npm run dev
 
 # Option 4: Production single-server mode (http://127.0.0.1:3001)
 npm run build
 npm --workspace apps/server run start
 ```
-*First server startup automatically runs the full deterministic pipeline to seed `run_demo_flagship_01` (138 total tasks → 131 valid scored) into local SQLite (`apps/server/data/sightline.db`).*
+*First server startup automatically runs the full deterministic pipeline to seed `run_demo_flagship_01` (`138` total tasks = `2` un-scored warm-up + `136` non-warm-up candidate tasks; `5` invalid rejected → `131` valid scored) into local SQLite (`apps/server/data/sightline.db`).*
 
 ### 4. Verification, Tests & Sample Regeneration
 ```bash
 npm run typecheck       # Strict TypeScript checks across apps/server and apps/web
-npm test                # 13 automated tests (generator, solvers, validity, security guards, full E2E ZIP audit)
+npm test                # 16 automated tests (generator, solvers, validity, security guards, prompt metadata, E2E ZIP audit)
 npm run build           # Server typecheck + Vite production bundle
 npm run export:samples  # Regenerate sample_benchmark/ directly from SQLite
 ```
 
 ### 5. Security & Public Deployment Notes
 - Default host is `HOST=127.0.0.1` with CORS restricted to loopback origins (`SIGHTLINE_ALLOWED_ORIGINS` overrides).
-- If exposing SIGHTLINE beyond localhost, set `SIGHTLINE_ADMIN_TOKEN` in `.env` and run behind HTTPS reverse-proxy auth; unauthenticated provider-vault updates and evaluation mutations are automatically rejected on non-loopback hosts.
+- **Do not expose SIGHTLINE directly to the public internet without authentication & TLS:** when bound beyond `127.0.0.1` or when `SIGHTLINE_ADMIN_TOKEN` is set, the server enforces Bearer/`x-sightline-admin-token` auth (returning `403` if tokenless on non-loopback, or `401` on missing/invalid token) across **all** mutating endpoints (`POST /api/runs`, `generate`, `validate`, `evaluate`, `:action` pause/resume/cancel, `replay`, `judge-run`, `preview/scene`, `verify-export`, `verify-bundle`, `/api/settings/providers`) **and** all benchmark API data/stream/scene asset endpoints (`/api/*` except `/api/health`, plus `/assets/*.{png,svg,json}`). Always run behind an HTTPS reverse proxy when hosting remotely.
 
 ---
 
@@ -172,7 +172,7 @@ e:\Hack2Skills\
 │   │   │   │   └── adapters/  # Gemini, OpenAI, Anthropic, OpenAI-Compatible, Blind PNG Baseline Probes
 │   │   │   ├── routes/        # Fastify REST + SSE + Bundle Audit endpoints
 │   │   │   ├── scripts/       # seedDemo.ts, demoPipeline.ts, generateSubmissionPack.ts
-│   │   │   └── tests/         # generator.test.ts, solvers.test.ts, validity.test.ts, e2e.test.ts
+│   │   │   └── tests/         # generator.test.ts, solvers.test.ts, validity.test.ts, security.test.ts, e2e.test.ts
 │   └── web/                   # React 19 + Vite 7 + Tailwind v4 Observatory & Evidence Canvas
 ├── docs/                      # EVALUATION_REPORT.md, TECHNICAL_ARCHITECTURE.md, DEMO_GUIDE.md
 ├── sample_benchmark/          # Verified JSONL, CSV, manifest, validation report, and PNG/SVG/trace examples

@@ -137,7 +137,7 @@ try {
     `# SIGHTLINE Live Multimodal Model Evaluation Report`,
     '',
     `- **Model Identifier:** \`${m.model.exactModelIdentifier}\` (\`${m.model.provider}\` / OpenRouter)`,
-    `- **Run ID:** \`${runId}\` (Seed: \`${manifest.seed}\`, Prompt Hash: \`${manifest.promptHash.slice(0, 16)}...\`)`,
+    `- **Run ID:** \`${runId}\` (Seed: \`${manifest.seed}\`, Parameterized Prompt Template Hash: \`${manifest.promptHash.slice(0, 16)}...\`; per-task \`answerType\` is injected dynamically per request)`,
     `- **Valid Scored Tasks:** \`${m.validScoredCount}\` (Attempted: \`${m.attemptedCount}\`, API Errors excluded from denominator: \`${m.apiErrorCount}\`, Invalid JSON/Alias: \`${m.invalidCount}\`)`,
     `- **Overall Accuracy:** **${pct(m.accuracy.proportion)}** (\`${m.accuracy.count}/${m.accuracy.total}\`), 95% Wilson CI \`[${pct(m.accuracy.lower95)}, ${pct(m.accuracy.upper95)}]\``,
     `- **Counterfactual Sensitivity:** **${pct(m.counterfactualSensitivity.proportion)}** (\`${m.counterfactualSensitivity.count}/${m.counterfactualSensitivity.total}\`)`,

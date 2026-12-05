@@ -2,9 +2,9 @@
 
 - **Run ID:** `run_demo_flagship_01`
 - **Deterministic Seed:** `20261205`
-- **Dataset Composition:** 136 generated tasks (excluding 2 warm-up tasks) → **131 validated tasks** (`5` invalid tasks detected and excluded prior to scoring)
-- **Counterfactual Pairs:** **23 valid pairs** (`14` answer-changing pairs + `9` irrelevant-change invariance pairs)
-- **Prompt Template Hash (SHA-256):** `e7e501d821b59716` (prefix; full hash in [`manifest.json`](../sample_benchmark/manifest.json))
+- **Dataset Composition:** `138` total generated tasks (`2` un-scored calibration warm-up tasks + `136` non-warm-up candidate tasks) → **`131` validated scored tasks** (`5` invalid candidate tasks detected and excluded prior to scoring)
+- **Counterfactual Pairs:** **`23` valid instantiated pairs** (`14` answer-changing pairs + `9` irrelevant-change invariance pairs = `46` paired tasks; out of `24` configured pairs in `manifest.config.counterfactualPairs`, `1` candidate pair was dropped pre-insertion by `buildCounterfactualPair` contract validation before scoring)
+- **Parameterized Prompt Template Hash (SHA-256):** `cabbb713e1b84b36` (prefix; full parameterized hash and dynamic per-task `answerType` disclosure in [`manifest.json`](../sample_benchmark/manifest.json); individual requests inject each task's exact `boolean | integer | entity_id | abstain` schema before hashing)
 - **Decoding Settings:** `temperature = 0`, `max_tokens = 120`, `image_detail = "high"`, identical `1024×768` PNG bytes per scene
 
 > **Synthetic vs. Live Separation Notice:** Sections 1–5 below record the deterministic offline **synthetic baseline suite** (`run_demo_flagship_01`, `131` tasks). **Section 6** and [`sample_benchmark/live_eval_report.md`](../sample_benchmark/live_eval_report.md) document a separate **live multimodal API evaluation** of **`qwen/qwen2.5-vl-72b-instruct`** via OpenRouter (`run_live_vlm_eval`, `33` tasks, `0` API errors). Simulated and live model results are never mixed into the same scorecard.
@@ -127,7 +127,7 @@ Out of 136 generated tasks, the Validation Engine **flagged and excluded 5 tasks
 Full artifacts live in [`sample_benchmark/live_eval_report.md`](../sample_benchmark/live_eval_report.md), [`live_manifest.json`](../sample_benchmark/live_manifest.json), [`live_tasks.jsonl`](../sample_benchmark/live_tasks.jsonl), [`live_analytics_summary.json`](../sample_benchmark/live_analytics_summary.json), and [`live_results.csv`](../sample_benchmark/live_results.csv).
 
 - **Actual Model Identifier & Provider:** `qwen/qwen2.5-vl-72b-instruct` (`openai_compatible` adapter targeting `https://openrouter.ai/api/v1`)
-- **Run ID & Decoding:** `run_live_vlm_eval` (`seed = 20261205`, `temperature = 0`, `maxTokens = 120`, `imageDetail = "high"`, prompt hash `e7e501d821b59716...`)
+- **Run ID & Decoding:** `run_live_vlm_eval` (`seed = 20261205`, `temperature = 0`, `maxTokens = 120`, `imageDetail = "high"`, parameterized prompt template hash `cabbb713e1b84b36...`; runtime adapter calls injected each task's true `answerType` dynamically—see [`live_manifest.json`](../sample_benchmark/live_manifest.json))
 - **Tasks Evaluated:** `34` generated → **`33` valid scored tasks** (`1` rejected pre-scoring), **`0` API errors**, `1` invalid entity format output (`"A"`)
 - **Accuracy & 95% Wilson CI:** **66.7%** (`22/33`, `[49.6%, 80.3%]`)
 - **Counterfactual Sensitivity / Invariance:** **40.0%** (`2/5`) / **66.7%** (`2/3`)

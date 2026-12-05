@@ -13,7 +13,7 @@ import {
 import { registerRunRoutes } from './routes/runs.ts';
 import { registerSettingsAndAuditRoutes } from './routes/settings.ts';
 import { registerTaskRoutes } from './routes/tasks.ts';
-import { isAllowedCorsOrigin } from './security.ts';
+import { isAllowedCorsOrigin, requireProtectedMutationGuard, requireProtectedReadGuard } from './security.ts';
 
 export async function createSightlineApp(options?: {
   dbPath?: string;
@@ -36,6 +36,23 @@ export async function createSightlineApp(options?: {
     },
   });
   await app.register(multipart, { limits: { fileSize: 50 * 1024 * 1024 } });
+
+  // Guard API data access & warehouse scene assets beyond loopback unless valid SIGHTLINE_ADMIN_TOKEN is provided
+  app.addHook('onRequest', async (req, reply) => {
+    if (req.method === 'OPTIONS') return;
+    const pathname = req.url.split('?')[0] ?? '';
+    if (pathname === '/api/health') return;
+
+    const isProtectedAsset =
+      pathname.startsWith('/assets/') && /\.(png|svg|json)$/i.test(pathname);
+    if (pathname === '/api' || pathname.startsWith('/api/') || isProtectedAsset) {
+      if (req.method === 'GET' || req.method === 'HEAD') {
+        await requireProtectedReadGuard(req, reply);
+      } else {
+        await requireProtectedMutationGuard(req, reply);
+      }
+    }
+  });
 
   await app.register(fastifyStatic, {
     root: assetsDir,

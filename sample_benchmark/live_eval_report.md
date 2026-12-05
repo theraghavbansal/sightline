@@ -1,7 +1,7 @@
 # SIGHTLINE Live Multimodal Model Evaluation Report
 
 - **Model Identifier:** `qwen/qwen2.5-vl-72b-instruct` (`openai_compatible` / OpenRouter)
-- **Run ID:** `run_live_vlm_eval` (Seed: `20261205`, Prompt Hash: `e7e501d821b59716...`)
+- **Run ID:** `run_live_vlm_eval` (Seed: `20261205`, Parameterized Prompt Template Hash: `cabbb713e1b84b36...`; per-task prompts dynamically inject `answerType: boolean | integer | entity_id | abstain` and are individually SHA-256 hashed per request)
 - **Valid Scored Tasks:** `33` (Attempted: `33`, API Errors excluded from denominator: `0`, Invalid JSON/Alias: `1`)
 - **Overall Accuracy:** **66.7%** (`22/33`), 95% Wilson CI `[49.6%, 80.3%]`
 - **Counterfactual Sensitivity:** **40.0%** (`2/5`)

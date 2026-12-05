@@ -98,6 +98,7 @@ export function registerRunRoutes(
   assetsDir: string,
 ): void {
   const evalRateLimit = createSlidingWindowRateLimiter(30);
+  const mutationRateLimit = createSlidingWindowRateLimiter(60);
   // List all runs
   app.get('/api/runs', async () => {
     return { runs: repo.listRuns() };
@@ -114,7 +115,10 @@ export function registerRunRoutes(
   });
 
   // POST /api/runs — Create benchmark configuration
-  app.post('/api/runs', async (req, reply) => {
+  app.post(
+    '/api/runs',
+    { preHandler: [requireProtectedMutationGuard, mutationRateLimit] },
+    async (req, reply) => {
     const parsed = CreateRunSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       return reply.code(400).send({ error: 'Invalid run configuration', issues: parsed.error.issues });
@@ -125,7 +129,10 @@ export function registerRunRoutes(
   });
 
   // POST /api/runs/:id/generate — Generate scenes, PNG/SVG assets, tasks, and ground truth
-  app.post<{ Params: { id: string } }>('/api/runs/:id/generate', async (req, reply) => {
+  app.post<{ Params: { id: string } }>(
+    '/api/runs/:id/generate',
+    { preHandler: [requireProtectedMutationGuard, mutationRateLimit] },
+    async (req, reply) => {
     const run = repo.getRun(req.params.id);
     if (!run) return reply.code(404).send({ error: 'Run not found' });
     const summary = generateRunDataset(repo, req.params.id, assetsDir);
@@ -133,7 +140,10 @@ export function registerRunRoutes(
   });
 
   // POST /api/runs/:id/validate — Run formal visual-dependence & ambiguity validation
-  app.post<{ Params: { id: string } }>('/api/runs/:id/validate', async (req, reply) => {
+  app.post<{ Params: { id: string } }>(
+    '/api/runs/:id/validate',
+    { preHandler: [requireProtectedMutationGuard, mutationRateLimit] },
+    async (req, reply) => {
     const run = repo.getRun(req.params.id);
     if (!run) return reply.code(404).send({ error: 'Run not found' });
     const report = validateRunTasks(repo, req.params.id);
@@ -170,6 +180,7 @@ export function registerRunRoutes(
   // Control actions: pause / resume / cancel
   app.post<{ Params: { id: string; action: string } }>(
     '/api/runs/:id/:action',
+    { preHandler: [requireProtectedMutationGuard, mutationRateLimit] },
     async (req, reply) => {
       const { id, action } = req.params;
       if (action !== 'pause' && action !== 'resume' && action !== 'cancel') {
@@ -443,7 +454,10 @@ export function registerRunRoutes(
   );
 
   // POST /api/preview/scene — Interactive live scene + counterfactual preview for Configure studio
-  app.post('/api/preview/scene', async (req) => {
+  app.post(
+    '/api/preview/scene',
+    { preHandler: [requireProtectedMutationGuard, mutationRateLimit] },
+    async (req) => {
     const body = (req.body ?? {}) as {
       seed?: number;
       difficulty?: DifficultyLevel;
@@ -504,7 +518,10 @@ export function registerRunRoutes(
   });
 
   // POST /api/audit/verify-bundle — Upload exported ZIP bundle and independently verify SHA-256 + solvers
-  app.post('/api/audit/verify-bundle', async (req, reply) => {
+  app.post(
+    '/api/audit/verify-bundle',
+    { preHandler: [requireProtectedMutationGuard, mutationRateLimit] },
+    async (req, reply) => {
     const data = await req.file();
     if (!data) {
       return reply.code(400).send({ error: 'Upload a .zip bundle file' });
@@ -515,7 +532,10 @@ export function registerRunRoutes(
   });
 
   // Also allow verifying an existing run's exported ZIP in-place without upload
-  app.post<{ Params: { id: string } }>('/api/runs/:id/verify-export', async (req, reply) => {
+  app.post<{ Params: { id: string } }>(
+    '/api/runs/:id/verify-export',
+    { preHandler: [requireProtectedMutationGuard, mutationRateLimit] },
+    async (req, reply) => {
     const run = repo.getRun(req.params.id);
     if (!run) return reply.code(404).send({ error: 'Run not found' });
     const scenes = repo.getScenesForRun(req.params.id);
