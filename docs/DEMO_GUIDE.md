@@ -3,7 +3,7 @@
 This guide covers both the **1-Minute Automated CLI Demo** and the **Interactive Web Observatory Demo**, following the exact five-stage pipeline:
 `scene generation → question generation → validation → model evaluation → results & evidence`.
 
-> **Recorded Walkthrough:** **[Watch 38s Full-Prototype Video (Google Drive)](https://drive.google.com/drive/folders/16reNND73pcrykHWBG_2NASTNJ_8_Ogzx?usp=drive_link)** — covers all six live UI modules (`Overview`, `Configure`, `Scene Explorer`, `Evaluation Lab`, `Failure Inspector`, `Results`).
+> **Recorded Walkthrough:** **[Watch 63s Narrated End-to-End Pipeline Demo (Google Drive)](https://drive.google.com/drive/folders/16reNND73pcrykHWBG_2NASTNJ_8_Ogzx?usp=drive_link)** — narrated pipeline walkthrough covering `npm run demo` CLI execution, un-antialiased pixel-mask geometry, automated tie-margin rejection (`7.84 px`), live OpenRouter `qwen/qwen2.5-vl-72b-instruct` failure traces, `-23.0 px` counterfactual boundary probing, `16/16` offline tests, and ZIP SHA-256 verification.
 
 ---
 
@@ -16,12 +16,12 @@ npm run demo
 ```
 
 > **CLI Demo vs. Flagship Benchmark Scope:**
-> - **CLI Quick Demo (`npm run demo`):** Generates **53 scenes & 53 tasks** (`3` tasks/category × `9` categories + `12` counterfactual pairs + `2` warm-up tasks; **50 valid scored tasks** after excluding `1` ambiguous tie) in ~35–45 seconds.
+> - **CLI Quick Demo (`npm run demo`):** Generates **51 scenes & 51 tasks** (`3` tasks/category × `9` categories = `27` standard + `11` valid of `12` configured counterfactual pairs = `22` paired tasks + `2` un-scored warm-up tasks; **45 valid scored tasks** after excluding `4` invalid candidate tasks).
 > - **Flagship Benchmark (`run_demo_flagship_01`, auto-seeded on first server boot / `npm run seed`):** Generates **138 total tasks** (`10` tasks/category × `9` categories = `90`, plus `23` valid of `24` configured counterfactual pairs = `46` paired tasks [`1` pair dropped pre-insertion by counterfactual contract validation], plus `2` un-scored calibration warm-up tasks). Excluding the `2` un-scored warm-up tasks leaves **`136` candidate tasks**, and excluding `5` invalid candidate tasks yields **`131` valid scored tasks**.
 
 What `npm run demo` demonstrates live:
 1. **[1/5 CONFIGURE]** Creates a reproducible run manifest (`seed = 20261205`, prompt SHA-256 hash).
-2. **[2/5 SCENE & TASK GENERATION]** Generates 53 top-down warehouse CAD scenes (`PNG` + `SVG` + un-antialiased pixel masks) and 53 tasks across 10 categories + 12 counterfactual pairs.
+2. **[2/5 SCENE & TASK GENERATION]** Generates 51 top-down warehouse CAD scenes (`PNG` + `SVG` + un-antialiased pixel masks) and 51 tasks across 10 categories + 11 instantiated counterfactual pairs.
 3. **[3/5 VALIDATION & VISUAL-DEPENDENCE AUDIT]** Runs consistency, tie-margin, image-swap, and answer-balance checks, automatically rejecting and excluding ambiguous ties.
 4. **[4/5 MODEL EVALUATION]** Evaluates visual probes alongside a blind text-only control using identical PNG bytes and prompt hashes with ground truth hidden.
 5. **[5/5 RESULTS & COUNTERFACTUAL PROOF]** Prints accuracy with 95% Wilson CIs, sensitivity vs. invariance, a concrete counterfactual pair transition (`Forklift A` crossing the Restricted Zone boundary), and runs an automated **ZIP SHA-256 & solver re-verification audit**.

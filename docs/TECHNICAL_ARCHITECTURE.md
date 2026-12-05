@@ -98,3 +98,35 @@ Reference answers are computed **exclusively** from the structured `SceneGraph` 
 - Synthetic top-down 2D CAD imagery isolates geometric/logical visual reasoning; high scores do not imply robustness on natural RGB warehouse photography or certify industrial safety.
 - Built-in baselines (`synthetic_simulator`) are lightweight PNG pixel-blob heuristics for offline verification; real model capability evaluations require live VLM APIs configured in the Server Key Vault or `.env`.
 - Category slices with small sample counts (`n < 20`) display low-sample warnings and wide confidence intervals.
+
+---
+
+## 8. Declared Components, Model Choices, Variation Strategy & Verified Fixes
+
+### Core Assumptions
+- Orthogonal 2D top-down CAD projection (`1024×768` pixels, scale `16 px = 1 m`) with axis-aligned/oriented polygons and zero perspective distortion.
+- Explicit ambiguity and visibility guards: `TIE_EPSILON_PX = 10.0 px`, `VISIBILITY_THRESHOLD = 0.35`, `PARTIAL_OCCLUSION_MIN = 0.05`, fully occluded `<= 0.01`.
+- Uniform blind adapter inference: `temperature = 0`, `maxTokens = 120`, `imageDetail = "high"`, and strict JSON schema `{"answer": <value_or_null>, "abstained": <boolean>}`.
+
+### Reused Open-Source Components & Runtime Requirements
+- **Runtime:** Node.js (`v24.18.1` verified locally, built-in `node:sqlite` `DatabaseSync` and `node:test`), TypeScript `^5.8.3` (`apps/server`, `apps/web`), cross-platform `@rollup/wasm-node@4.70.0` override.
+- **Backend (`apps/server/package.json`):** `fastify` (`^5.3.3`), `@fastify/cors` (`^11.0.0`), `@fastify/multipart` (`^9.0.3`), `@fastify/static` (`^8.1.1`), `@resvg/resvg-js` (`^2.6.2` SVG-to-PNG rasterizer), `jszip` (`^3.10.1`), `zod` (`^3.24.2`).
+- **Frontend (`apps/web/package.json`):** `react` (`^19.1.0`), `react-dom` (`^19.1.0`), `react-router-dom` (`^7.6.0`), `vite` (`^7.3.8` build verified), `@tailwindcss/vite` (`^4.1.7`), `lucide-react` (`^0.511.0`), `clsx` (`^2.1.1`), `tailwind-merge` (`^3.3.0`).
+
+### Model Choices & Declared Providers
+- **Live Frontier VLM Evaluated (`run_live_vlm_eval`):** `qwen/qwen2.5-vl-72b-instruct` invoked via OpenRouter's OpenAI-compatible Chat Completions endpoint (`openai_compatible` adapter) to benchmark a capable multimodal vision-language model on precise spatial/route/containment reasoning (`22/33 = 66.7%` valid accuracy, `0` API errors).
+- **Offline Baseline Controls (`sim:*`):** `sim:cv-spatial-alpha`, `sim:cv-counting-beta`, and `sim:text-only-control` run deterministically offline without network keys to verify heuristic vs. spatial blind spots, counterfactual sensitivity gaps, and text-only guess rates—strictly separated from live VLM reporting.
+- **Configured Adapter Interfaces:** Gemini, OpenAI, Anthropic, and OpenAI-compatible endpoints are implemented behind the common blind adapter interface (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY` read solely from local `.env` or runtime memory).
+
+### Task Variation Strategy (Behavioral, Not Paraphrased)
+SIGHTLINE generates non-paraphrased structural variation across four orthogonal axes:
+1. **Taxonomy Families (`10`):** `counting`, `spatial`, `zone_relation`, `containment`, `route_reasoning`, `comparison`, `occlusion`, `multi_step`, `abstention`, and paired `counterfactual`.
+2. **Difficulty Tiers (`4`):** `easy`, `medium`, `hard`, `expert` controlling scene entity density, rack occluders, and route blockers.
+3. **Challenge Operators (`5`):** `none`, `near_boundary`, `partial_occlusion`, `high_density`, `irrelevant_clutter`.
+4. **Counterfactual Regimes (`2`):** single-edit answer-changing transforms (`move_across_zone_boundary`, `move_across_containment_boundary`, `toggle_route_blocker`, `shift_nearest_candidate`, `occlude_target_object`) paired with ground-truth-preserving transforms (`recolor_floor_theme`, `shift_irrelevant_clutter`).
+
+### Documented Manual Fixes & Fault-Detection Verification
+- **Counterfactual Contract & Count Alignment:** Resolved `138` total (`2` un-scored warm-up + `136` candidate non-warm-up) minus `5` rejected invalid tasks = `131` valid scored arithmetic, and documented the pre-insertion rejection of `1` of `24` configured counterfactual pairs (`23` inserted: `14` change + `9` invariance).
+- **Parameterized Prompt Metadata:** Replaced the static `boolean` example placeholder in manifest creation with `buildFairEvaluationPromptTemplate()` (`base.ts`) so manifests explicitly document dynamic per-task `answerType` (`boolean | integer | entity_id | abstain`) schema injection and per-request SHA-256 hashing.
+- **Deployment Route & Data-Access Hardening:** Added `requireProtectedMutationGuard` + sliding-window rate limits to all mutating routes in `routes/runs.ts` (`POST /api/runs`, `generate`, `validate`, `:action`, `/api/preview/scene`, `/api/audit/verify-bundle`, `verify-export`) and added an `onRequest` hook in `index.ts` enforcing `requireProtectedReadGuard` / `requireProtectedMutationGuard` beyond loopback.
+- **Deliberate Fault / Perturbation & Regression Tests (`npm test`, `16/16` offline):** Verified seed determinism (`9.1.1`), renderer pixel correspondence (`9.1.5`), equidistant tie fault injection (`9.2.2`, `9.3.3` confirming failed tasks are excluded), metamorphic rotation/translation invariance (`9.2.3`), counterfactual change/invariance purity (`9.3.1`, `9.3.2`), prior-skew detection (`9.3.4`), security route denial without `SIGHTLINE_ADMIN_TOKEN` on non-loopback `HOST` (`security.test.ts`), and full end-to-end ZIP export/re-import solver verification (`9.4`). All 16 automated tests run 100% offline with zero external network calls or real API credentials.

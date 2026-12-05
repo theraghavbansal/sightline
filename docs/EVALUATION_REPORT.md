@@ -100,7 +100,7 @@
 
 ## 4. Validation Audit & Rejected Tasks
 
-Out of 136 generated tasks, the Validation Engine **flagged and excluded 5 tasks** from headline scoring (`validation_summary.json`):
+Out of `138` total generated tasks (`2` un-scored calibration warm-up + `136` candidate non-warm-up tasks), the Validation Engine **flagged and excluded `5` candidate tasks** from headline scoring (`validation_summary.json`):
 - **1 Ambiguous Geometric Tie (`task_510731aa69b6`, `08_rejected_invalid_tie.png`):** `worker_1` (`431.99 px` to Exit 2) vs. `worker_2` (`439.83 px` to Exit 2) gave `tieMarginPx = 7.84 px < 10.0 px` threshold → rejected (`ambiguous_geometric_tie`).
 - **4 Scene Consistency Failures (`task_e6f1c3ad5b2f`, `task_9fc6ff8d7bc5`, `task_37540b73f9c2`, `task_5c42ead83d86`):** Unintended bounding collision detected during post-placement validation → automatically excluded so noisy scenes never contaminate model accuracy.
 - **Answer Balance Check:** `balanced = true` (`majorityClassBaseline = 48.1%`, boolean split `35 true / 27 false`).

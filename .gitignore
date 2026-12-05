@@ -18,9 +18,12 @@ apps/server/data/
 .env.*
 !.env.example
 
-# Generated video render & HyperFrames studio workspace (hosted via Google Drive)
+# Generated video renders, TTS caches & HyperFrames workspace (hosted via Google Drive)
 brag-output/
 .hyperframes/
+.venv*/
+__pycache__/
+*.mp4
 
 # Logs & OS artifacts
 *.log
