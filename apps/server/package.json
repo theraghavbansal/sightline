@@ -9,7 +9,9 @@
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "node --test src/tests/*.test.ts",
-    "seed": "node src/scripts/seedDemo.ts"
+    "seed": "node src/scripts/seedDemo.ts",
+    "demo": "node src/scripts/demoPipeline.ts",
+    "export:samples": "node src/scripts/generateSubmissionPack.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.0",

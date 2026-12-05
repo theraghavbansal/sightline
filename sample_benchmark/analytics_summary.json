@@ -1,0 +1,788 @@
+{
+  "runId": "run_demo_flagship_01",
+  "totalTasks": 136,
+  "validTasks": 131,
+  "rejectedTasks": 5,
+  "warningTasks": 0,
+  "pairedChangeCount": 14,
+  "pairedInvariantCount": 9,
+  "textOnlyControlBaseline": 0.4351,
+  "models": [
+    {
+      "model": {
+        "modelId": "sim:cv-spatial-alpha",
+        "provider": "synthetic_simulator",
+        "exactModelIdentifier": "sim:cv-spatial-alpha",
+        "displayName": "CV-Probe Alpha (Synthetic Baseline)",
+        "isLiveApi": false,
+        "pricingKnown": false,
+        "notes": "Synthetic PNG-OCR + tight-geometry probe: accurate spatial/zone/counting, struggles on partial occlusion & abstention"
+      },
+      "attemptedCount": 131,
+      "apiErrorCount": 0,
+      "apiFailureRate": {
+        "proportion": 0,
+        "count": 0,
+        "total": 131,
+        "lower95": 0,
+        "upper95": 0.0285
+      },
+      "invalidCount": 14,
+      "invalidRate": {
+        "proportion": 0.1069,
+        "count": 14,
+        "total": 131,
+        "lower95": 0.0647,
+        "upper95": 0.1714
+      },
+      "validScoredCount": 131,
+      "correctCount": 79,
+      "accuracy": {
+        "proportion": 0.6031,
+        "count": 79,
+        "total": 131,
+        "lower95": 0.5175,
+        "upper95": 0.6828
+      },
+      "operationalAccuracy": {
+        "proportion": 0.6031,
+        "count": 79,
+        "total": 131,
+        "lower95": 0.5175,
+        "upper95": 0.6828
+      },
+      "byCategory": {
+        "counting": {
+          "proportion": 0.6,
+          "count": 6,
+          "total": 10,
+          "lower95": 0.3127,
+          "upper95": 0.8318
+        },
+        "spatial": {
+          "proportion": 0.4444,
+          "count": 4,
+          "total": 9,
+          "lower95": 0.1888,
+          "upper95": 0.7333
+        },
+        "zone_relation": {
+          "proportion": 1,
+          "count": 10,
+          "total": 10,
+          "lower95": 0.7225,
+          "upper95": 1
+        },
+        "containment": {
+          "proportion": 1,
+          "count": 10,
+          "total": 10,
+          "lower95": 0.7225,
+          "upper95": 1
+        },
+        "route_reasoning": {
+          "proportion": 0.4,
+          "count": 4,
+          "total": 10,
+          "lower95": 0.1682,
+          "upper95": 0.6873
+        },
+        "comparison": {
+          "proportion": 0.8,
+          "count": 8,
+          "total": 10,
+          "lower95": 0.4902,
+          "upper95": 0.9433
+        },
+        "occlusion": {
+          "proportion": 0.2222,
+          "count": 2,
+          "total": 9,
+          "lower95": 0.0632,
+          "upper95": 0.5474
+        },
+        "multi_step": {
+          "proportion": 0.7,
+          "count": 7,
+          "total": 10,
+          "lower95": 0.3968,
+          "upper95": 0.8922
+        },
+        "abstention": {
+          "proportion": 0.1429,
+          "count": 1,
+          "total": 7,
+          "lower95": 0.0257,
+          "upper95": 0.5131
+        },
+        "counterfactual": {
+          "proportion": 0.587,
+          "count": 27,
+          "total": 46,
+          "lower95": 0.4434,
+          "upper95": 0.7171
+        }
+      },
+      "byDifficulty": {
+        "easy": {
+          "proportion": 0.6538,
+          "count": 17,
+          "total": 26,
+          "lower95": 0.4622,
+          "upper95": 0.8059
+        },
+        "medium": {
+          "proportion": 0.6818,
+          "count": 30,
+          "total": 44,
+          "lower95": 0.5344,
+          "upper95": 0.8
+        },
+        "hard": {
+          "proportion": 0.4651,
+          "count": 20,
+          "total": 43,
+          "lower95": 0.3251,
+          "upper95": 0.6108
+        },
+        "expert": {
+          "proportion": 0.6667,
+          "count": 12,
+          "total": 18,
+          "lower95": 0.4375,
+          "upper95": 0.8372
+        }
+      },
+      "byOperator": {
+        "none": {
+          "proportion": 0.5833,
+          "count": 28,
+          "total": 48,
+          "lower95": 0.4428,
+          "upper95": 0.7115
+        },
+        "near_boundary": {
+          "proportion": 0.7778,
+          "count": 21,
+          "total": 27,
+          "lower95": 0.5924,
+          "upper95": 0.8939
+        },
+        "partial_occlusion": {
+          "proportion": 0.5556,
+          "count": 10,
+          "total": 18,
+          "lower95": 0.3372,
+          "upper95": 0.7544
+        },
+        "high_density": {
+          "proportion": 0.6875,
+          "count": 11,
+          "total": 16,
+          "lower95": 0.444,
+          "upper95": 0.8584
+        },
+        "irrelevant_clutter": {
+          "proportion": 0.5333,
+          "count": 8,
+          "total": 15,
+          "lower95": 0.3012,
+          "upper95": 0.7519
+        },
+        "full_occlusion_unanswerable": {
+          "proportion": 0.1429,
+          "count": 1,
+          "total": 7,
+          "lower95": 0.0257,
+          "upper95": 0.5131
+        }
+      },
+      "counterfactualSensitivity": {
+        "proportion": 0.4286,
+        "count": 6,
+        "total": 14,
+        "lower95": 0.2138,
+        "upper95": 0.6741
+      },
+      "invariance": {
+        "proportion": 0.6667,
+        "count": 6,
+        "total": 9,
+        "lower95": 0.3542,
+        "upper95": 0.8794
+      },
+      "abstentionPrecision": {
+        "proportion": 1,
+        "count": 1,
+        "total": 1,
+        "lower95": 0.2065,
+        "upper95": 1
+      },
+      "abstentionRecall": {
+        "proportion": 0.1429,
+        "count": 1,
+        "total": 7,
+        "lower95": 0.0257,
+        "upper95": 0.5131
+      },
+      "latencyMs": {
+        "mean": 105,
+        "p50": 66,
+        "p95": 102
+      },
+      "estimatedCostUsd": null,
+      "failureCategoryCounts": {
+        "route_graph": 5,
+        "consistency": 11,
+        "spatial_relation": 20,
+        "format_invalid": 14,
+        "counting": 10,
+        "detection_visibility": 7,
+        "abstention": 6,
+        "multi_step": 3,
+        "comparison": 2
+      },
+      "lowSampleWarning": false
+    },
+    {
+      "model": {
+        "modelId": "sim:cv-counting-beta",
+        "provider": "synthetic_simulator",
+        "exactModelIdentifier": "sim:cv-counting-beta",
+        "displayName": "CV-Probe Beta (Synthetic Baseline)",
+        "isLiveApi": false,
+        "pricingKnown": false,
+        "notes": "Synthetic coarse-bbox probe: strong counting, fails near-boundary counterfactuals, multi-step routes & occlusion"
+      },
+      "attemptedCount": 131,
+      "apiErrorCount": 0,
+      "apiFailureRate": {
+        "proportion": 0,
+        "count": 0,
+        "total": 131,
+        "lower95": 0,
+        "upper95": 0.0285
+      },
+      "invalidCount": 17,
+      "invalidRate": {
+        "proportion": 0.1298,
+        "count": 17,
+        "total": 131,
+        "lower95": 0.0826,
+        "upper95": 0.198
+      },
+      "validScoredCount": 131,
+      "correctCount": 57,
+      "accuracy": {
+        "proportion": 0.4351,
+        "count": 57,
+        "total": 131,
+        "lower95": 0.3533,
+        "upper95": 0.5207
+      },
+      "operationalAccuracy": {
+        "proportion": 0.4351,
+        "count": 57,
+        "total": 131,
+        "lower95": 0.3533,
+        "upper95": 0.5207
+      },
+      "byCategory": {
+        "counting": {
+          "proportion": 0.9,
+          "count": 9,
+          "total": 10,
+          "lower95": 0.5958,
+          "upper95": 0.9821
+        },
+        "spatial": {
+          "proportion": 0.3333,
+          "count": 3,
+          "total": 9,
+          "lower95": 0.1206,
+          "upper95": 0.6458
+        },
+        "zone_relation": {
+          "proportion": 0.7,
+          "count": 7,
+          "total": 10,
+          "lower95": 0.3968,
+          "upper95": 0.8922
+        },
+        "containment": {
+          "proportion": 0.5,
+          "count": 5,
+          "total": 10,
+          "lower95": 0.2366,
+          "upper95": 0.7634
+        },
+        "route_reasoning": {
+          "proportion": 0.3,
+          "count": 3,
+          "total": 10,
+          "lower95": 0.1078,
+          "upper95": 0.6032
+        },
+        "comparison": {
+          "proportion": 0.7,
+          "count": 7,
+          "total": 10,
+          "lower95": 0.3968,
+          "upper95": 0.8922
+        },
+        "occlusion": {
+          "proportion": 0,
+          "count": 0,
+          "total": 9,
+          "lower95": 0,
+          "upper95": 0.2991
+        },
+        "multi_step": {
+          "proportion": 0.2,
+          "count": 2,
+          "total": 10,
+          "lower95": 0.0567,
+          "upper95": 0.5098
+        },
+        "abstention": {
+          "proportion": 0,
+          "count": 0,
+          "total": 7,
+          "lower95": 0,
+          "upper95": 0.3543
+        },
+        "counterfactual": {
+          "proportion": 0.4565,
+          "count": 21,
+          "total": 46,
+          "lower95": 0.3215,
+          "upper95": 0.5982
+        }
+      },
+      "byDifficulty": {
+        "easy": {
+          "proportion": 0.5769,
+          "count": 15,
+          "total": 26,
+          "lower95": 0.3895,
+          "upper95": 0.7446
+        },
+        "medium": {
+          "proportion": 0.4091,
+          "count": 18,
+          "total": 44,
+          "lower95": 0.2769,
+          "upper95": 0.5559
+        },
+        "hard": {
+          "proportion": 0.4419,
+          "count": 19,
+          "total": 43,
+          "lower95": 0.3043,
+          "upper95": 0.5889
+        },
+        "expert": {
+          "proportion": 0.2778,
+          "count": 5,
+          "total": 18,
+          "lower95": 0.125,
+          "upper95": 0.5087
+        }
+      },
+      "byOperator": {
+        "none": {
+          "proportion": 0.5208,
+          "count": 25,
+          "total": 48,
+          "lower95": 0.3833,
+          "upper95": 0.6553
+        },
+        "near_boundary": {
+          "proportion": 0.4815,
+          "count": 13,
+          "total": 27,
+          "lower95": 0.3074,
+          "upper95": 0.6601
+        },
+        "partial_occlusion": {
+          "proportion": 0.3333,
+          "count": 6,
+          "total": 18,
+          "lower95": 0.1628,
+          "upper95": 0.5625
+        },
+        "high_density": {
+          "proportion": 0.375,
+          "count": 6,
+          "total": 16,
+          "lower95": 0.1848,
+          "upper95": 0.6136
+        },
+        "irrelevant_clutter": {
+          "proportion": 0.4667,
+          "count": 7,
+          "total": 15,
+          "lower95": 0.2481,
+          "upper95": 0.6988
+        },
+        "full_occlusion_unanswerable": {
+          "proportion": 0,
+          "count": 0,
+          "total": 7,
+          "lower95": 0,
+          "upper95": 0.3543
+        }
+      },
+      "counterfactualSensitivity": {
+        "proportion": 0.1429,
+        "count": 2,
+        "total": 14,
+        "lower95": 0.0401,
+        "upper95": 0.3994
+      },
+      "invariance": {
+        "proportion": 0.4444,
+        "count": 4,
+        "total": 9,
+        "lower95": 0.1888,
+        "upper95": 0.7333
+      },
+      "abstentionPrecision": {
+        "proportion": 0,
+        "count": 0,
+        "total": 0,
+        "lower95": 0,
+        "upper95": 0
+      },
+      "abstentionRecall": {
+        "proportion": 0,
+        "count": 0,
+        "total": 7,
+        "lower95": 0,
+        "upper95": 0.3543
+      },
+      "latencyMs": {
+        "mean": 64,
+        "p50": 61,
+        "p95": 87
+      },
+      "estimatedCostUsd": null,
+      "failureCategoryCounts": {
+        "spatial_relation": 38,
+        "consistency": 16,
+        "format_invalid": 17,
+        "route_graph": 10,
+        "comparison": 3,
+        "abstention": 7,
+        "detection_visibility": 9,
+        "counting": 9,
+        "attribute": 8,
+        "multi_step": 7
+      },
+      "lowSampleWarning": false
+    },
+    {
+      "model": {
+        "modelId": "sim:text-only-control",
+        "provider": "synthetic_simulator",
+        "exactModelIdentifier": "sim:text-only-control",
+        "displayName": "Blind Text-Only Baseline (Control)",
+        "isLiveApi": false,
+        "pricingKnown": false,
+        "notes": "Zero-vision text-only baseline control used to audit benchmark visual dependence"
+      },
+      "attemptedCount": 131,
+      "apiErrorCount": 0,
+      "apiFailureRate": {
+        "proportion": 0,
+        "count": 0,
+        "total": 131,
+        "lower95": 0,
+        "upper95": 0.0285
+      },
+      "invalidCount": 3,
+      "invalidRate": {
+        "proportion": 0.0229,
+        "count": 3,
+        "total": 131,
+        "lower95": 0.0078,
+        "upper95": 0.0652
+      },
+      "validScoredCount": 131,
+      "correctCount": 57,
+      "accuracy": {
+        "proportion": 0.4351,
+        "count": 57,
+        "total": 131,
+        "lower95": 0.3533,
+        "upper95": 0.5207
+      },
+      "operationalAccuracy": {
+        "proportion": 0.4351,
+        "count": 57,
+        "total": 131,
+        "lower95": 0.3533,
+        "upper95": 0.5207
+      },
+      "byCategory": {
+        "counting": {
+          "proportion": 0.2,
+          "count": 2,
+          "total": 10,
+          "lower95": 0.0567,
+          "upper95": 0.5098
+        },
+        "spatial": {
+          "proportion": 0.3333,
+          "count": 3,
+          "total": 9,
+          "lower95": 0.1206,
+          "upper95": 0.6458
+        },
+        "zone_relation": {
+          "proportion": 0.6,
+          "count": 6,
+          "total": 10,
+          "lower95": 0.3127,
+          "upper95": 0.8318
+        },
+        "containment": {
+          "proportion": 0.6,
+          "count": 6,
+          "total": 10,
+          "lower95": 0.3127,
+          "upper95": 0.8318
+        },
+        "route_reasoning": {
+          "proportion": 0.6,
+          "count": 6,
+          "total": 10,
+          "lower95": 0.3127,
+          "upper95": 0.8318
+        },
+        "comparison": {
+          "proportion": 0.5,
+          "count": 5,
+          "total": 10,
+          "lower95": 0.2366,
+          "upper95": 0.7634
+        },
+        "occlusion": {
+          "proportion": 0,
+          "count": 0,
+          "total": 9,
+          "lower95": 0,
+          "upper95": 0.2991
+        },
+        "multi_step": {
+          "proportion": 0.4,
+          "count": 4,
+          "total": 10,
+          "lower95": 0.1682,
+          "upper95": 0.6873
+        },
+        "abstention": {
+          "proportion": 0.1429,
+          "count": 1,
+          "total": 7,
+          "lower95": 0.0257,
+          "upper95": 0.5131
+        },
+        "counterfactual": {
+          "proportion": 0.5217,
+          "count": 24,
+          "total": 46,
+          "lower95": 0.3814,
+          "upper95": 0.6588
+        }
+      },
+      "byDifficulty": {
+        "easy": {
+          "proportion": 0.4615,
+          "count": 12,
+          "total": 26,
+          "lower95": 0.2876,
+          "upper95": 0.6454
+        },
+        "medium": {
+          "proportion": 0.3864,
+          "count": 17,
+          "total": 44,
+          "lower95": 0.2572,
+          "upper95": 0.5338
+        },
+        "hard": {
+          "proportion": 0.5116,
+          "count": 22,
+          "total": 43,
+          "lower95": 0.3675,
+          "upper95": 0.6538
+        },
+        "expert": {
+          "proportion": 0.3333,
+          "count": 6,
+          "total": 18,
+          "lower95": 0.1628,
+          "upper95": 0.5625
+        }
+      },
+      "byOperator": {
+        "none": {
+          "proportion": 0.4167,
+          "count": 20,
+          "total": 48,
+          "lower95": 0.2885,
+          "upper95": 0.5572
+        },
+        "near_boundary": {
+          "proportion": 0.5926,
+          "count": 16,
+          "total": 27,
+          "lower95": 0.4073,
+          "upper95": 0.7549
+        },
+        "partial_occlusion": {
+          "proportion": 0.3889,
+          "count": 7,
+          "total": 18,
+          "lower95": 0.2031,
+          "upper95": 0.6138
+        },
+        "high_density": {
+          "proportion": 0.4375,
+          "count": 7,
+          "total": 16,
+          "lower95": 0.231,
+          "upper95": 0.6682
+        },
+        "irrelevant_clutter": {
+          "proportion": 0.4,
+          "count": 6,
+          "total": 15,
+          "lower95": 0.1982,
+          "upper95": 0.6425
+        },
+        "full_occlusion_unanswerable": {
+          "proportion": 0.1429,
+          "count": 1,
+          "total": 7,
+          "lower95": 0.0257,
+          "upper95": 0.5131
+        }
+      },
+      "counterfactualSensitivity": {
+        "proportion": 0.2143,
+        "count": 3,
+        "total": 14,
+        "lower95": 0.0757,
+        "upper95": 0.4759
+      },
+      "invariance": {
+        "proportion": 0.1111,
+        "count": 1,
+        "total": 9,
+        "lower95": 0.0199,
+        "upper95": 0.435
+      },
+      "abstentionPrecision": {
+        "proportion": 1,
+        "count": 1,
+        "total": 1,
+        "lower95": 0.2065,
+        "upper95": 1
+      },
+      "abstentionRecall": {
+        "proportion": 0.1429,
+        "count": 1,
+        "total": 7,
+        "lower95": 0.0257,
+        "upper95": 0.5131
+      },
+      "latencyMs": {
+        "mean": 8,
+        "p50": 8,
+        "p95": 8
+      },
+      "estimatedCostUsd": null,
+      "failureCategoryCounts": {
+        "multi_step": 4,
+        "route_graph": 8,
+        "spatial_relation": 44,
+        "format_invalid": 3,
+        "consistency": 22,
+        "attribute": 8,
+        "abstention": 6,
+        "detection_visibility": 9,
+        "counting": 17,
+        "comparison": 5
+      },
+      "lowSampleWarning": false
+    }
+  ],
+  "pairedComparisons": [
+    {
+      "modelAId": "sim:cv-spatial-alpha",
+      "modelBId": "sim:cv-counting-beta",
+      "sharedTasks": 131,
+      "accuracyA": 0.6031,
+      "accuracyB": 0.4351,
+      "deltaAccuracy": 0.1679,
+      "bootstrapDeltaCi95": [
+        0.0763,
+        0.2595
+      ],
+      "bootstrapPValue": 0.0005,
+      "mcnemarB": 31,
+      "mcnemarC": 9,
+      "mcnemarPValue": 0.0009,
+      "lowSampleWarning": false
+    },
+    {
+      "modelAId": "sim:cv-spatial-alpha",
+      "modelBId": "sim:text-only-control",
+      "sharedTasks": 131,
+      "accuracyA": 0.6031,
+      "accuracyB": 0.4351,
+      "deltaAccuracy": 0.1679,
+      "bootstrapDeltaCi95": [
+        0.0611,
+        0.2672
+      ],
+      "bootstrapPValue": 0.003,
+      "mcnemarB": 37,
+      "mcnemarC": 15,
+      "mcnemarPValue": 0.0036,
+      "lowSampleWarning": false
+    },
+    {
+      "modelAId": "sim:cv-counting-beta",
+      "modelBId": "sim:text-only-control",
+      "sharedTasks": 131,
+      "accuracyA": 0.4351,
+      "accuracyB": 0.4351,
+      "deltaAccuracy": 0,
+      "bootstrapDeltaCi95": [
+        -0.1069,
+        0.1069
+      ],
+      "bootstrapPValue": 1,
+      "mcnemarB": 28,
+      "mcnemarC": 28,
+      "mcnemarPValue": 1,
+      "lowSampleWarning": false
+    }
+  ],
+  "researchFindings": {
+    "rq1LargestGap": "Largest cross-model gap observed in \"containment\" (50.0 pp spread across tested models).",
+    "rq2CounterfactualSensitivity": "CV-Probe Alpha (Synthetic Baseline): 42.9% (6/14) | CV-Probe Beta (Synthetic Baseline): 14.3% (2/14)",
+    "rq3InvarianceRobustness": "CV-Probe Alpha (Synthetic Baseline): 66.7% (6/9) | CV-Probe Beta (Synthetic Baseline): 44.4% (4/9)",
+    "rq4ClutterOcclusionImpact": "CV-Probe Alpha (Synthetic Baseline): base=58%, partial_occ=56%, near_boundary=78% | CV-Probe Beta (Synthetic Baseline): base=52%, partial_occ=33%, near_boundary=48%",
+    "rq5AbstentionBehavior": "CV-Probe Alpha (Synthetic Baseline): precision 100% (1/1), recall 14% (1/7) | CV-Probe Beta (Synthetic Baseline): precision 0% (0/0), recall 0% (0/7)"
+  },
+  "limitations": [
+    "Results measure performance strictly on synthetic 2D top-down CAD warehouse scenes and do not certify real-world industrial safety.",
+    "Models marked \"Synthetic Baseline\" run deterministic pixel-blob probes for local verification and are NOT frontier VLMs.",
+    "Difficulty labels (Easy -> Expert) represent initial structural complexity hypotheses unless calibrated empirically against larger pilot cohorts.",
+    "Live provider aliases can update upstream behind model identifiers; exact model ID and evaluation timestamps are preserved in manifest.json."
+  ]
+}

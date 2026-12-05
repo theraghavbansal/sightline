@@ -1,0 +1,143 @@
+{
+  "exampleSlug": "05_partial_occlusion",
+  "taskId": "task_0001f856131c",
+  "sceneId": "scene_8a1239de3d5c",
+  "imageFile": "05_partial_occlusion.png",
+  "imageSha256": "61dede06ca53eee630c5acbb07cf40a0942d5ce3adb8d8df468cfe2fd502cc99",
+  "category": "occlusion",
+  "difficulty": "hard",
+  "questionText": "How many forklifts are partially occluded underneath an overhead rack in this image?",
+  "answerType": "integer",
+  "pairId": null,
+  "pairRole": null,
+  "sceneDiff": null,
+  "program": {
+    "solver": "occlusion_count",
+    "objectType": "forklift",
+    "mode": "partially_visible",
+    "partialMin": 0.05,
+    "visibleThreshold": 0.35
+  },
+  "referenceGroundTruth": {
+    "value": 1,
+    "shouldAbstain": false,
+    "answerType": "integer",
+    "solverName": "occlusion_count",
+    "solverVersion": "1.2.0",
+    "tieDetected": false,
+    "evidence": {
+      "mode": "partially_visible",
+      "objectType": "forklift",
+      "matchedIds": [
+        "forklift_B"
+      ],
+      "objectBreakdown": [
+        {
+          "id": "forklift_A",
+          "visiblePixels": 1856,
+          "totalProjectedPixels": 1856,
+          "visibleFraction": 1,
+          "visibilityClass": "visible",
+          "occludedBy": []
+        },
+        {
+          "id": "forklift_B",
+          "visiblePixels": 708,
+          "totalProjectedPixels": 1856,
+          "visibleFraction": 0.3815,
+          "visibilityClass": "partial",
+          "occludedBy": [
+            "rack_occluder_partial"
+          ]
+        },
+        {
+          "id": "forklift_C",
+          "visiblePixels": 1856,
+          "totalProjectedPixels": 1856,
+          "visibleFraction": 1,
+          "visibilityClass": "visible",
+          "occludedBy": []
+        },
+        {
+          "id": "forklift_D",
+          "visiblePixels": 1886,
+          "totalProjectedPixels": 1886,
+          "visibleFraction": 1,
+          "visibilityClass": "visible",
+          "occludedBy": []
+        }
+      ]
+    }
+  },
+  "validity": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "scene_consistency",
+        "passed": true,
+        "severity": "info",
+        "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+      },
+      {
+        "name": "unambiguous",
+        "passed": true,
+        "severity": "info",
+        "message": "Deterministic answer unambiguous (margin=N/A)",
+        "details": {}
+      },
+      {
+        "name": "render_correspondence",
+        "passed": true,
+        "severity": "info",
+        "message": "Rendered PNG (1024x768, sha256:61dede06ca...) matches scene coordinate space"
+      },
+      {
+        "name": "image_required",
+        "passed": true,
+        "severity": "info",
+        "message": "Image-swap check confirmed answer flips when scene visual state changes"
+      }
+    ],
+    "reasons": [],
+    "imageSwapTested": true,
+    "imageSwapPassed": true
+  },
+  "modelResponses": [
+    {
+      "modelId": "sim:cv-spatial-alpha",
+      "normalizedAnswer": "3",
+      "status": "incorrect",
+      "isCorrect": false,
+      "errorCategories": [
+        "detection_visibility",
+        "counting"
+      ],
+      "latencyMs": 58,
+      "rawResponse": "{\"answer\":3,\"abstained\":false}"
+    },
+    {
+      "modelId": "sim:cv-counting-beta",
+      "normalizedAnswer": "0",
+      "status": "incorrect",
+      "isCorrect": false,
+      "errorCategories": [
+        "detection_visibility",
+        "counting"
+      ],
+      "latencyMs": 83,
+      "rawResponse": "{\"answer\":0,\"abstained\":false}"
+    },
+    {
+      "modelId": "sim:text-only-control",
+      "normalizedAnswer": "2",
+      "status": "incorrect",
+      "isCorrect": false,
+      "errorCategories": [
+        "detection_visibility",
+        "counting"
+      ],
+      "latencyMs": 8,
+      "rawResponse": "{\"answer\":2,\"abstained\":false}"
+    }
+  ]
+}

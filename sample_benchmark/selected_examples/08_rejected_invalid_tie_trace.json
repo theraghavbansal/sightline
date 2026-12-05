@@ -1,0 +1,125 @@
+{
+  "exampleSlug": "08_rejected_invalid_tie",
+  "taskId": "task_510731aa69b6",
+  "sceneId": "scene_bfac1b64b776",
+  "imageFile": "08_rejected_invalid_tie.png",
+  "imageSha256": "373d914e7010eecd7b94ccd48a8fa7940f301ed03ae0077ee59630a646d6109c",
+  "category": "spatial",
+  "difficulty": "medium",
+  "questionText": "Identify the visible worker closest in straight-line distance to Exit 2 (E2).",
+  "answerType": "entity_id",
+  "pairId": null,
+  "pairRole": null,
+  "sceneDiff": null,
+  "program": {
+    "solver": "euclidean_nearest",
+    "candidateType": "worker",
+    "candidateIds": [
+      "worker_1",
+      "worker_2",
+      "worker_3"
+    ],
+    "targetId": "exit_2",
+    "targetKind": "object",
+    "requireVisible": true,
+    "tieEpsilonPx": 10
+  },
+  "referenceGroundTruth": {
+    "value": "worker_1",
+    "shouldAbstain": false,
+    "answerType": "entity_id",
+    "solverName": "euclidean_nearest",
+    "solverVersion": "1.2.0",
+    "tieDetected": true,
+    "tieMarginPx": 7.84,
+    "evidence": {
+      "targetId": "exit_2",
+      "targetPoint": {
+        "x": 510,
+        "y": 750
+      },
+      "winnerId": "worker_1",
+      "winnerDistancePx": 431.99,
+      "tieMarginPx": 7.84,
+      "candidates": [
+        {
+          "id": "worker_1",
+          "label": "Worker W1",
+          "from": {
+            "x": 924.43,
+            "y": 628.07
+          },
+          "to": {
+            "x": 510,
+            "y": 750
+          },
+          "distancePx": 431.99
+        },
+        {
+          "id": "worker_2",
+          "label": "Worker W2",
+          "from": {
+            "x": 572.52,
+            "y": 314.64
+          },
+          "to": {
+            "x": 510,
+            "y": 750
+          },
+          "distancePx": 439.83
+        },
+        {
+          "id": "worker_3",
+          "label": "Worker W3",
+          "from": {
+            "x": 796.03,
+            "y": 140.77
+          },
+          "to": {
+            "x": 510,
+            "y": 750
+          },
+          "distancePx": 673.03
+        }
+      ]
+    }
+  },
+  "validity": {
+    "status": "failed",
+    "checks": [
+      {
+        "name": "scene_consistency",
+        "passed": true,
+        "severity": "info",
+        "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+      },
+      {
+        "name": "unambiguous",
+        "passed": false,
+        "severity": "error",
+        "message": "Ambiguous geometric tie detected (margin=7.84px)",
+        "details": {
+          "tieMarginPx": 7.84
+        }
+      },
+      {
+        "name": "render_correspondence",
+        "passed": true,
+        "severity": "info",
+        "message": "Rendered PNG (1024x768, sha256:373d914e70...) matches scene coordinate space"
+      },
+      {
+        "name": "image_required",
+        "passed": true,
+        "severity": "info",
+        "message": "Image-swap check confirmed answer flips when scene visual state changes"
+      }
+    ],
+    "reasons": [
+      "ambiguous_geometric_tie"
+    ],
+    "imageSwapTested": true,
+    "imageSwapPassed": true
+  },
+  "modelResponses": []
+}

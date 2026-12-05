@@ -1,0 +1,227 @@
+{
+  "runId": "run_demo_flagship_01",
+  "seed": 20261205,
+  "totalGeneratedTasksExcludingWarmup": 136,
+  "passedCount": 131,
+  "warningCount": 0,
+  "rejectedCount": 5,
+  "balanceReport": {
+    "balanced": true,
+    "majorityClassBaseline": 0.4809,
+    "distributionByType": {
+      "integer": {
+        "1": 9,
+        "2": 5,
+        "3": 5,
+        "4": 3,
+        "5": 3
+      },
+      "entity_id": {
+        "worker_1": 9,
+        "worker_3": 12,
+        "worker_5": 1,
+        "worker_2": 4,
+        "forklift_B": 8,
+        "forklift_A": 2,
+        "worker_4": 1
+      },
+      "boolean": {
+        "true": 35,
+        "false": 27
+      },
+      "abstain": {
+        "ABSTAIN": 7
+      }
+    },
+    "notes": []
+  },
+  "rejectedExamples": [
+    {
+      "taskId": "task_510731aa69b6",
+      "sceneId": "scene_bfac1b64b776",
+      "category": "spatial",
+      "difficulty": "medium",
+      "questionText": "Identify the visible worker closest in straight-line distance to Exit 2 (E2).",
+      "reasons": [
+        "ambiguous_geometric_tie"
+      ],
+      "checks": [
+        {
+          "name": "scene_consistency",
+          "passed": true,
+          "severity": "info",
+          "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+        },
+        {
+          "name": "unambiguous",
+          "passed": false,
+          "severity": "error",
+          "message": "Ambiguous geometric tie detected (margin=7.84px)",
+          "details": {
+            "tieMarginPx": 7.84
+          }
+        },
+        {
+          "name": "render_correspondence",
+          "passed": true,
+          "severity": "info",
+          "message": "Rendered PNG (1024x768, sha256:373d914e70...) matches scene coordinate space"
+        },
+        {
+          "name": "image_required",
+          "passed": true,
+          "severity": "info",
+          "message": "Image-swap check confirmed answer flips when scene visual state changes"
+        }
+      ]
+    },
+    {
+      "taskId": "task_e6f1c3ad5b2f",
+      "sceneId": "scene_f7e7b42bfc5e",
+      "category": "occlusion",
+      "difficulty": "medium",
+      "questionText": "Count the forklifts that are only partially visible due to overlap with a warehouse rack.",
+      "reasons": [
+        "scene_consistency_failed"
+      ],
+      "checks": [
+        {
+          "name": "scene_consistency",
+          "passed": false,
+          "severity": "error",
+          "message": "Scene integrity failed (dups=false, oob=0, collision=true)"
+        },
+        {
+          "name": "unambiguous",
+          "passed": true,
+          "severity": "info",
+          "message": "Deterministic answer unambiguous (margin=N/A)",
+          "details": {}
+        },
+        {
+          "name": "render_correspondence",
+          "passed": true,
+          "severity": "info",
+          "message": "Rendered PNG (1024x768, sha256:5a639ffd02...) matches scene coordinate space"
+        },
+        {
+          "name": "image_required",
+          "passed": true,
+          "severity": "info",
+          "message": "Image-swap check confirmed answer flips when scene visual state changes"
+        }
+      ]
+    },
+    {
+      "taskId": "task_9fc6ff8d7bc5",
+      "sceneId": "scene_703eca321b70",
+      "category": "abstention",
+      "difficulty": "medium",
+      "questionText": "What color is Pallet Q (currently hidden beneath an opaque canopy) or can its exact coordinates be verified visually? If visual evidence is missing, abstain.",
+      "reasons": [
+        "scene_consistency_failed"
+      ],
+      "checks": [
+        {
+          "name": "scene_consistency",
+          "passed": false,
+          "severity": "error",
+          "message": "Scene integrity failed (dups=false, oob=0, collision=true)"
+        },
+        {
+          "name": "unambiguous",
+          "passed": true,
+          "severity": "info",
+          "message": "Deterministic answer unambiguous (margin=N/A)",
+          "details": {}
+        },
+        {
+          "name": "render_correspondence",
+          "passed": true,
+          "severity": "info",
+          "message": "Rendered PNG (1024x768, sha256:dadbd7479c...) matches scene coordinate space"
+        },
+        {
+          "name": "image_required",
+          "passed": true,
+          "severity": "info",
+          "message": "Image-swap check confirmed answer flips when scene visual state changes"
+        }
+      ]
+    },
+    {
+      "taskId": "task_37540b73f9c2",
+      "sceneId": "scene_5859302739f8",
+      "category": "abstention",
+      "difficulty": "hard",
+      "questionText": "What color is Pallet Q (currently hidden beneath an opaque canopy) or can its exact coordinates be verified visually? If visual evidence is missing, abstain.",
+      "reasons": [
+        "scene_consistency_failed"
+      ],
+      "checks": [
+        {
+          "name": "scene_consistency",
+          "passed": false,
+          "severity": "error",
+          "message": "Scene integrity failed (dups=false, oob=0, collision=true)"
+        },
+        {
+          "name": "unambiguous",
+          "passed": true,
+          "severity": "info",
+          "message": "Deterministic answer unambiguous (margin=N/A)",
+          "details": {}
+        },
+        {
+          "name": "render_correspondence",
+          "passed": true,
+          "severity": "info",
+          "message": "Rendered PNG (1024x768, sha256:cb6e854335...) matches scene coordinate space"
+        },
+        {
+          "name": "image_required",
+          "passed": true,
+          "severity": "info",
+          "message": "Image-swap check confirmed answer flips when scene visual state changes"
+        }
+      ]
+    },
+    {
+      "taskId": "task_5c42ead83d86",
+      "sceneId": "scene_1601e434585c",
+      "category": "abstention",
+      "difficulty": "easy",
+      "questionText": "Is Pallet Q positioned left or right of the opaque rack center? If Pallet Q is not visible in the image, set abstained to true.",
+      "reasons": [
+        "scene_consistency_failed"
+      ],
+      "checks": [
+        {
+          "name": "scene_consistency",
+          "passed": false,
+          "severity": "error",
+          "message": "Scene integrity failed (dups=false, oob=0, collision=true)"
+        },
+        {
+          "name": "unambiguous",
+          "passed": true,
+          "severity": "info",
+          "message": "Deterministic answer unambiguous (margin=N/A)",
+          "details": {}
+        },
+        {
+          "name": "render_correspondence",
+          "passed": true,
+          "severity": "info",
+          "message": "Rendered PNG (1024x768, sha256:06af14c421...) matches scene coordinate space"
+        },
+        {
+          "name": "image_required",
+          "passed": true,
+          "severity": "info",
+          "message": "Image-swap check confirmed answer flips when scene visual state changes"
+        }
+      ]
+    }
+  ]
+}

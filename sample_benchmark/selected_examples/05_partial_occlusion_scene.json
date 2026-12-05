@@ -1,0 +1,1251 @@
+{
+  "sceneId": "scene_8a1239de3d5c",
+  "seed": 20263536,
+  "generatorVersion": "1.2.0",
+  "rendererVersion": "1.2.0",
+  "coordinateSystem": {
+    "origin": "top_left",
+    "units": "px",
+    "pxPerMeter": 16,
+    "width": 1024,
+    "height": 768
+  },
+  "layoutTemplate": "cross_aisle",
+  "theme": {
+    "id": "slate_cad",
+    "floorColor": "#0F172A",
+    "gridColor": "#1E293B",
+    "aisleColor": "#172033",
+    "clutterSeed": 1
+  },
+  "zones": [
+    {
+      "id": "restricted_zone_1",
+      "label": "Restricted Zone",
+      "type": "restricted_zone",
+      "polygon": [
+        {
+          "x": 120,
+          "y": 110
+        },
+        {
+          "x": 360,
+          "y": 110
+        },
+        {
+          "x": 360,
+          "y": 310
+        },
+        {
+          "x": 120,
+          "y": 310
+        }
+      ],
+      "bbox": {
+        "x": 120,
+        "y": 110,
+        "width": 240,
+        "height": 200
+      },
+      "color": "rgba(244, 63, 94, 0.16)",
+      "strokeColor": "#F43F5E"
+    },
+    {
+      "id": "storage_zone_B",
+      "label": "Storage Zone B",
+      "type": "storage_zone",
+      "polygon": [
+        {
+          "x": 660,
+          "y": 110
+        },
+        {
+          "x": 910,
+          "y": 110
+        },
+        {
+          "x": 910,
+          "y": 320
+        },
+        {
+          "x": 660,
+          "y": 320
+        }
+      ],
+      "bbox": {
+        "x": 660,
+        "y": 110,
+        "width": 250,
+        "height": 210
+      },
+      "color": "rgba(56, 189, 248, 0.14)",
+      "strokeColor": "#38BDF8"
+    },
+    {
+      "id": "loading_bay_1",
+      "label": "Loading Bay",
+      "type": "loading_bay",
+      "polygon": [
+        {
+          "x": 670,
+          "y": 510
+        },
+        {
+          "x": 910,
+          "y": 510
+        },
+        {
+          "x": 910,
+          "y": 680
+        },
+        {
+          "x": 670,
+          "y": 680
+        }
+      ],
+      "bbox": {
+        "x": 670,
+        "y": 510,
+        "width": 240,
+        "height": 170
+      },
+      "color": "rgba(16, 185, 129, 0.16)",
+      "strokeColor": "#10B981"
+    },
+    {
+      "id": "staging_zone_1",
+      "label": "Staging Zone",
+      "type": "staging_zone",
+      "polygon": [
+        {
+          "x": 120,
+          "y": 510
+        },
+        {
+          "x": 350,
+          "y": 510
+        },
+        {
+          "x": 350,
+          "y": 680
+        },
+        {
+          "x": 120,
+          "y": 680
+        }
+      ],
+      "bbox": {
+        "x": 120,
+        "y": 510,
+        "width": 230,
+        "height": 170
+      },
+      "color": "rgba(167, 139, 250, 0.14)",
+      "strokeColor": "#A78BFA"
+    }
+  ],
+  "navGraph": {
+    "nodes": [
+      {
+        "id": "N_ORIGIN",
+        "x": 235,
+        "y": 595
+      },
+      {
+        "id": "N_SW",
+        "x": 430,
+        "y": 595
+      },
+      {
+        "id": "N_CENTER",
+        "x": 512,
+        "y": 390
+      },
+      {
+        "id": "N_NORTH",
+        "x": 512,
+        "y": 190
+      },
+      {
+        "id": "N_EAST",
+        "x": 780,
+        "y": 390
+      },
+      {
+        "id": "N_BAY",
+        "x": 780,
+        "y": 585,
+        "linkedBayId": "loading_bay_1"
+      },
+      {
+        "id": "N_EXIT_1",
+        "x": 512,
+        "y": 56,
+        "linkedExitId": "exit_1"
+      },
+      {
+        "id": "N_EXIT_2",
+        "x": 964,
+        "y": 390,
+        "linkedExitId": "exit_2"
+      }
+    ],
+    "edges": [
+      {
+        "id": "E_O_SW",
+        "from": "N_ORIGIN",
+        "to": "N_SW",
+        "blocked": false,
+        "lengthPx": 195
+      },
+      {
+        "id": "E_SW_C",
+        "from": "N_SW",
+        "to": "N_CENTER",
+        "blocked": false,
+        "lengthPx": 220.79
+      },
+      {
+        "id": "E_C_N",
+        "from": "N_CENTER",
+        "to": "N_NORTH",
+        "blocked": false,
+        "lengthPx": 200
+      },
+      {
+        "id": "E_C_E",
+        "from": "N_CENTER",
+        "to": "N_EAST",
+        "blocked": false,
+        "lengthPx": 268
+      },
+      {
+        "id": "E_E_BAY",
+        "from": "N_EAST",
+        "to": "N_BAY",
+        "blocked": true,
+        "lengthPx": 195,
+        "blockerId": "obstacle_barrier_1"
+      },
+      {
+        "id": "E_SW_BAY",
+        "from": "N_SW",
+        "to": "N_BAY",
+        "blocked": true,
+        "lengthPx": 350.14,
+        "blockerId": "obstacle_barrier_2"
+      },
+      {
+        "id": "E_N_EX1",
+        "from": "N_NORTH",
+        "to": "N_EXIT_1",
+        "blocked": false,
+        "lengthPx": 134
+      },
+      {
+        "id": "E_E_EX2",
+        "from": "N_EAST",
+        "to": "N_EXIT_2",
+        "blocked": false,
+        "lengthPx": 184
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "exit_1",
+      "label": "Exit 1",
+      "displayTag": "E1",
+      "type": "exit",
+      "cx": 512,
+      "cy": 18,
+      "width": 56,
+      "height": 20,
+      "angleDeg": 0,
+      "zOrder": 15,
+      "color": "#10B981",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 484,
+          "y": 8
+        },
+        {
+          "x": 540,
+          "y": 8
+        },
+        {
+          "x": 540,
+          "y": 28
+        },
+        {
+          "x": 484,
+          "y": 28
+        }
+      ],
+      "bbox": {
+        "x": 484,
+        "y": 8,
+        "width": 56,
+        "height": 20
+      },
+      "attributes": {
+        "navNodeId": "N_EXIT_1"
+      },
+      "visibility": {
+        "totalProjectedPixels": 1120,
+        "visiblePixels": 1120,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "exit_2",
+      "label": "Exit 2",
+      "displayTag": "E2",
+      "type": "exit",
+      "cx": 1006,
+      "cy": 390,
+      "width": 56,
+      "height": 20,
+      "angleDeg": 90,
+      "zOrder": 15,
+      "color": "#10B981",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 1016,
+          "y": 362
+        },
+        {
+          "x": 1016,
+          "y": 418
+        },
+        {
+          "x": 996,
+          "y": 418
+        },
+        {
+          "x": 996,
+          "y": 362
+        }
+      ],
+      "bbox": {
+        "x": 996,
+        "y": 362,
+        "width": 20,
+        "height": 56
+      },
+      "attributes": {
+        "navNodeId": "N_EXIT_2"
+      },
+      "visibility": {
+        "totalProjectedPixels": 1120,
+        "visiblePixels": 1120,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "obstacle_barrier_1",
+      "label": "Barrier 1",
+      "displayTag": "X",
+      "type": "obstacle",
+      "cx": 780,
+      "cy": 480,
+      "width": 42,
+      "height": 22,
+      "angleDeg": 90,
+      "zOrder": 50,
+      "color": "#EF4444",
+      "variant": "route_barrier",
+      "polygon": [
+        {
+          "x": 791,
+          "y": 458.9993
+        },
+        {
+          "x": 791,
+          "y": 500.9993
+        },
+        {
+          "x": 769,
+          "y": 500.9993
+        },
+        {
+          "x": 769,
+          "y": 458.9993
+        }
+      ],
+      "bbox": {
+        "x": 769,
+        "y": 458.9993,
+        "width": 22,
+        "height": 42
+      },
+      "attributes": {
+        "blockedEdgeId": "E_E_BAY"
+      },
+      "visibility": {
+        "totalProjectedPixels": 924,
+        "visiblePixels": 924,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "obstacle_barrier_2",
+      "label": "Barrier 2",
+      "displayTag": "X",
+      "type": "obstacle",
+      "cx": 639.91,
+      "cy": 589,
+      "width": 42,
+      "height": 22,
+      "angleDeg": -1.6,
+      "zOrder": 50,
+      "color": "#EF4444",
+      "variant": "route_barrier",
+      "polygon": [
+        {
+          "x": 618.5998,
+          "y": 578.6069
+        },
+        {
+          "x": 660.5826,
+          "y": 577.4074
+        },
+        {
+          "x": 661.211,
+          "y": 599.3985
+        },
+        {
+          "x": 619.2281,
+          "y": 600.598
+        }
+      ],
+      "bbox": {
+        "x": 618.5998,
+        "y": 577.4074,
+        "width": 42.6112,
+        "height": 23.1906
+      },
+      "attributes": {
+        "blockedEdgeId": "E_SW_BAY"
+      },
+      "visibility": {
+        "totalProjectedPixels": 926,
+        "visiblePixels": 926,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "forklift_A",
+      "label": "Forklift A",
+      "displayTag": "A",
+      "type": "forklift",
+      "cx": 324,
+      "cy": 230.57,
+      "width": 58,
+      "height": 32,
+      "angleDeg": 180,
+      "zOrder": 40,
+      "color": "#F59E0B",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 353,
+          "y": 246.5655
+        },
+        {
+          "x": 295,
+          "y": 246.5655
+        },
+        {
+          "x": 295,
+          "y": 214.5655
+        },
+        {
+          "x": 353,
+          "y": 214.5655
+        }
+      ],
+      "bbox": {
+        "x": 295,
+        "y": 214.5655,
+        "width": 58,
+        "height": 32
+      },
+      "attributes": {
+        "role": "primary_subject",
+        "nearBoundary": false
+      },
+      "visibility": {
+        "totalProjectedPixels": 1856,
+        "visiblePixels": 1856,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "pallet_1",
+      "label": "Pallet 1",
+      "displayTag": "P1",
+      "type": "pallet",
+      "cx": 712,
+      "cy": 234.63,
+      "width": 42,
+      "height": 36,
+      "angleDeg": 0,
+      "zOrder": 20,
+      "color": "#D97706",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 691,
+          "y": 216.6315
+        },
+        {
+          "x": 733,
+          "y": 216.6315
+        },
+        {
+          "x": 733,
+          "y": 252.6315
+        },
+        {
+          "x": 691,
+          "y": 252.6315
+        }
+      ],
+      "bbox": {
+        "x": 691,
+        "y": 216.6315,
+        "width": 42,
+        "height": 36
+      },
+      "attributes": {
+        "role": "containment_subject"
+      },
+      "visibility": {
+        "totalProjectedPixels": 1512,
+        "visiblePixels": 1512,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "forklift_B",
+      "label": "Forklift B",
+      "displayTag": "B",
+      "type": "forklift",
+      "cx": 562.6,
+      "cy": 212.88,
+      "width": 58,
+      "height": 32,
+      "angleDeg": 90,
+      "zOrder": 40,
+      "color": "#F59E0B",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 578.6039,
+          "y": 183.8846
+        },
+        {
+          "x": 578.6039,
+          "y": 241.8846
+        },
+        {
+          "x": 546.6039,
+          "y": 241.8846
+        },
+        {
+          "x": 546.6039,
+          "y": 183.8846
+        }
+      ],
+      "bbox": {
+        "x": 546.6039,
+        "y": 183.8846,
+        "width": 32,
+        "height": 58
+      },
+      "attributes": {},
+      "visibility": {
+        "totalProjectedPixels": 1856,
+        "visiblePixels": 708,
+        "visibleFraction": 0.3815,
+        "visibilityClass": "partial",
+        "occludedBy": [
+          "rack_occluder_partial"
+        ]
+      }
+    },
+    {
+      "id": "forklift_C",
+      "label": "Forklift C",
+      "displayTag": "C",
+      "type": "forklift",
+      "cx": 844.72,
+      "cy": 301.07,
+      "width": 58,
+      "height": 32,
+      "angleDeg": 0,
+      "zOrder": 40,
+      "color": "#F59E0B",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 815.7169,
+          "y": 285.066
+        },
+        {
+          "x": 873.7169,
+          "y": 285.066
+        },
+        {
+          "x": 873.7169,
+          "y": 317.066
+        },
+        {
+          "x": 815.7169,
+          "y": 317.066
+        }
+      ],
+      "bbox": {
+        "x": 815.7169,
+        "y": 285.066,
+        "width": 58,
+        "height": 32
+      },
+      "attributes": {},
+      "visibility": {
+        "totalProjectedPixels": 1856,
+        "visiblePixels": 1856,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "forklift_D",
+      "label": "Forklift D",
+      "displayTag": "D",
+      "type": "forklift",
+      "cx": 658.2,
+      "cy": 388.39,
+      "width": 58,
+      "height": 32,
+      "angleDeg": 135,
+      "zOrder": 40,
+      "color": "#F59E0B",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 690.0195,
+          "y": 379.2017
+        },
+        {
+          "x": 649.0074,
+          "y": 420.2139
+        },
+        {
+          "x": 626.3799,
+          "y": 397.5865
+        },
+        {
+          "x": 667.3921,
+          "y": 356.5743
+        }
+      ],
+      "bbox": {
+        "x": 626.3799,
+        "y": 356.5743,
+        "width": 63.6396,
+        "height": 63.6396
+      },
+      "attributes": {},
+      "visibility": {
+        "totalProjectedPixels": 1886,
+        "visiblePixels": 1886,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "worker_1",
+      "label": "Worker W1",
+      "displayTag": "W1",
+      "type": "worker",
+      "cx": 171.1,
+      "cy": 522.92,
+      "width": 24,
+      "height": 24,
+      "angleDeg": 307.7,
+      "zOrder": 30,
+      "color": "#84CC16",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 154.2708,
+          "y": 525.0818
+        },
+        {
+          "x": 168.9417,
+          "y": 506.088
+        },
+        {
+          "x": 187.9355,
+          "y": 520.7589
+        },
+        {
+          "x": 173.2647,
+          "y": 539.7527
+        }
+      ],
+      "bbox": {
+        "x": 154.2708,
+        "y": 506.088,
+        "width": 33.6647,
+        "height": 33.6647
+      },
+      "attributes": {},
+      "visibility": {
+        "totalProjectedPixels": 576,
+        "visiblePixels": 576,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "worker_2",
+      "label": "Worker W2",
+      "displayTag": "W2",
+      "type": "worker",
+      "cx": 525.14,
+      "cy": 419.94,
+      "width": 24,
+      "height": 24,
+      "angleDeg": 208.3,
+      "zOrder": 30,
+      "color": "#84CC16",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 530.0174,
+          "y": 436.1925
+        },
+        {
+          "x": 508.8881,
+          "y": 424.8103
+        },
+        {
+          "x": 520.2702,
+          "y": 403.681
+        },
+        {
+          "x": 541.3995,
+          "y": 415.0632
+        }
+      ],
+      "bbox": {
+        "x": 508.8881,
+        "y": 403.681,
+        "width": 32.5114,
+        "height": 32.5115
+      },
+      "attributes": {},
+      "visibility": {
+        "totalProjectedPixels": 575,
+        "visiblePixels": 575,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "worker_3",
+      "label": "Worker W3",
+      "displayTag": "W3",
+      "type": "worker",
+      "cx": 361.91,
+      "cy": 534.09,
+      "width": 24,
+      "height": 24,
+      "angleDeg": 198.1,
+      "zOrder": 30,
+      "color": "#84CC16",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 369.5891,
+          "y": 549.2216
+        },
+        {
+          "x": 346.7763,
+          "y": 541.7668
+        },
+        {
+          "x": 354.2311,
+          "y": 518.9539
+        },
+        {
+          "x": 377.044,
+          "y": 526.4088
+        }
+      ],
+      "bbox": {
+        "x": 346.7763,
+        "y": 518.9539,
+        "width": 30.2677,
+        "height": 30.2677
+      },
+      "attributes": {},
+      "visibility": {
+        "totalProjectedPixels": 577,
+        "visiblePixels": 577,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "worker_4",
+      "label": "Worker W4",
+      "displayTag": "W4",
+      "type": "worker",
+      "cx": 894.53,
+      "cy": 652.78,
+      "width": 24,
+      "height": 24,
+      "angleDeg": 89.8,
+      "zOrder": 30,
+      "color": "#84CC16",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 906.4922,
+          "y": 640.7444
+        },
+        {
+          "x": 906.5656,
+          "y": 664.7443
+        },
+        {
+          "x": 882.5657,
+          "y": 664.8178
+        },
+        {
+          "x": 882.4923,
+          "y": 640.8179
+        }
+      ],
+      "bbox": {
+        "x": 882.4923,
+        "y": 640.7444,
+        "width": 24.0733,
+        "height": 24.0734
+      },
+      "attributes": {},
+      "visibility": {
+        "totalProjectedPixels": 576,
+        "visiblePixels": 576,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "worker_5",
+      "label": "Worker W5",
+      "displayTag": "W5",
+      "type": "worker",
+      "cx": 207.13,
+      "cy": 112.37,
+      "width": 24,
+      "height": 24,
+      "angleDeg": 131.8,
+      "zOrder": 30,
+      "color": "#84CC16",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 224.0753,
+          "y": 111.4168
+        },
+        {
+          "x": 208.0821,
+          "y": 129.3115
+        },
+        {
+          "x": 190.1875,
+          "y": 113.3183
+        },
+        {
+          "x": 206.1807,
+          "y": 95.4236
+        }
+      ],
+      "bbox": {
+        "x": 190.1875,
+        "y": 95.4236,
+        "width": 33.8878,
+        "height": 33.8879
+      },
+      "attributes": {},
+      "visibility": {
+        "totalProjectedPixels": 576,
+        "visiblePixels": 576,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "pallet_2",
+      "label": null,
+      "displayTag": null,
+      "type": "pallet",
+      "cx": 485.3,
+      "cy": 262.55,
+      "width": 42,
+      "height": 36,
+      "angleDeg": 0,
+      "zOrder": 20,
+      "color": "#D97706",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 464.3039,
+          "y": 244.549
+        },
+        {
+          "x": 506.3039,
+          "y": 244.549
+        },
+        {
+          "x": 506.3039,
+          "y": 280.549
+        },
+        {
+          "x": 464.3039,
+          "y": 280.549
+        }
+      ],
+      "bbox": {
+        "x": 464.3039,
+        "y": 244.549,
+        "width": 42,
+        "height": 36
+      },
+      "attributes": {},
+      "visibility": {
+        "totalProjectedPixels": 1512,
+        "visiblePixels": 1512,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "pallet_3",
+      "label": null,
+      "displayTag": null,
+      "type": "pallet",
+      "cx": 464.38,
+      "cy": 453.52,
+      "width": 42,
+      "height": 36,
+      "angleDeg": 90,
+      "zOrder": 20,
+      "color": "#D97706",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 482.3813,
+          "y": 432.5222
+        },
+        {
+          "x": 482.3813,
+          "y": 474.5222
+        },
+        {
+          "x": 446.3813,
+          "y": 474.5222
+        },
+        {
+          "x": 446.3813,
+          "y": 432.5222
+        }
+      ],
+      "bbox": {
+        "x": 446.3813,
+        "y": 432.5222,
+        "width": 36,
+        "height": 42
+      },
+      "attributes": {},
+      "visibility": {
+        "totalProjectedPixels": 1512,
+        "visiblePixels": 1512,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "rack_1",
+      "label": null,
+      "displayTag": null,
+      "type": "rack",
+      "cx": 160.75,
+      "cy": 218.44,
+      "width": 96,
+      "height": 42,
+      "angleDeg": 0,
+      "zOrder": 60,
+      "color": "#64748B",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 112.7521,
+          "y": 197.4376
+        },
+        {
+          "x": 208.7521,
+          "y": 197.4376
+        },
+        {
+          "x": 208.7521,
+          "y": 239.4376
+        },
+        {
+          "x": 112.7521,
+          "y": 239.4376
+        }
+      ],
+      "bbox": {
+        "x": 112.7521,
+        "y": 197.4376,
+        "width": 96,
+        "height": 42
+      },
+      "attributes": {},
+      "visibility": {
+        "totalProjectedPixels": 4032,
+        "visiblePixels": 4032,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "rack_2",
+      "label": null,
+      "displayTag": null,
+      "type": "rack",
+      "cx": 536.36,
+      "cy": 119.04,
+      "width": 96,
+      "height": 42,
+      "angleDeg": 0,
+      "zOrder": 60,
+      "color": "#64748B",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 488.3628,
+          "y": 98.0402
+        },
+        {
+          "x": 584.3628,
+          "y": 98.0402
+        },
+        {
+          "x": 584.3628,
+          "y": 140.0402
+        },
+        {
+          "x": 488.3628,
+          "y": 140.0402
+        }
+      ],
+      "bbox": {
+        "x": 488.3628,
+        "y": 98.0402,
+        "width": 96,
+        "height": 42
+      },
+      "attributes": {},
+      "visibility": {
+        "totalProjectedPixels": 4032,
+        "visiblePixels": 4032,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "rack_3",
+      "label": null,
+      "displayTag": null,
+      "type": "rack",
+      "cx": 190.79,
+      "cy": 653.42,
+      "width": 96,
+      "height": 42,
+      "angleDeg": 90,
+      "zOrder": 60,
+      "color": "#64748B",
+      "variant": "standard",
+      "polygon": [
+        {
+          "x": 211.7864,
+          "y": 605.4211
+        },
+        {
+          "x": 211.7864,
+          "y": 701.4211
+        },
+        {
+          "x": 169.7864,
+          "y": 701.4211
+        },
+        {
+          "x": 169.7864,
+          "y": 605.4211
+        }
+      ],
+      "bbox": {
+        "x": 169.7864,
+        "y": 605.4211,
+        "width": 42,
+        "height": 96
+      },
+      "attributes": {},
+      "visibility": {
+        "totalProjectedPixels": 4032,
+        "visiblePixels": 4032,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    },
+    {
+      "id": "rack_occluder_partial",
+      "label": null,
+      "displayTag": null,
+      "type": "rack",
+      "cx": 584.6,
+      "cy": 202.88,
+      "width": 68,
+      "height": 44,
+      "angleDeg": 0,
+      "zOrder": 65,
+      "color": "#475569",
+      "variant": "overhead_gantry",
+      "polygon": [
+        {
+          "x": 550.6,
+          "y": 180.88
+        },
+        {
+          "x": 618.6,
+          "y": 180.88
+        },
+        {
+          "x": 618.6,
+          "y": 224.88
+        },
+        {
+          "x": 550.6,
+          "y": 224.88
+        }
+      ],
+      "bbox": {
+        "x": 550.6,
+        "y": 180.88,
+        "width": 68,
+        "height": 44
+      },
+      "attributes": {
+        "intentionalOccluder": true
+      },
+      "visibility": {
+        "totalProjectedPixels": 2992,
+        "visiblePixels": 2992,
+        "visibleFraction": 1,
+        "visibilityClass": "visible",
+        "occludedBy": []
+      }
+    }
+  ],
+  "decorations": [
+    {
+      "id": "deco_1",
+      "kind": "scuff",
+      "x": 877.4200954800472,
+      "y": 622.5527571216226,
+      "width": 44.57658292865381,
+      "height": 5.278027461376041,
+      "angleDeg": -0.10983130428940058,
+      "color": "rgba(148, 163, 184, 0.12)"
+    },
+    {
+      "id": "deco_2",
+      "kind": "floor_stripe",
+      "x": 580.1598425507545,
+      "y": 209.56051272153854,
+      "width": 28.761990698752925,
+      "height": 8.851900668581948,
+      "angleDeg": -1.9911389518529177,
+      "color": "rgba(148, 163, 184, 0.12)"
+    },
+    {
+      "id": "deco_3",
+      "kind": "skid_mark",
+      "x": 481.9567387262359,
+      "y": 571.705548800528,
+      "width": 61.05402128119022,
+      "height": 8.41544990753755,
+      "angleDeg": -12.22091345814988,
+      "color": "rgba(148, 163, 184, 0.12)"
+    },
+    {
+      "id": "deco_4",
+      "kind": "skid_mark",
+      "x": 337.1001432808116,
+      "y": 64.86645419150591,
+      "width": 37.04296074528247,
+      "height": 5.704155612969771,
+      "angleDeg": -41.63560777204111,
+      "color": "rgba(148, 163, 184, 0.12)"
+    }
+  ],
+  "intentionalOverlaps": [
+    {
+      "foregroundId": "rack_occluder_partial",
+      "backgroundId": "forklift_B",
+      "purpose": "partial_occlusion_visibility_test"
+    }
+  ],
+  "challengeMetadata": {
+    "operator": "partial_occlusion",
+    "difficultyTarget": "hard",
+    "params": {
+      "forkliftCount": 4,
+      "workerCount": 5,
+      "blockedEdges": 2
+    }
+  }
+}

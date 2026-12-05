@@ -1,0 +1,1237 @@
+{
+  "cfChangeBase": {
+    "exampleSlug": "01_cf_change_base",
+    "taskId": "task_746ddf10b0f4",
+    "sceneId": "scene_c4046bd2c1a7",
+    "imageFile": "01_cf_change_base.png",
+    "imageSha256": "2aeba48079170b34d295f07c982850a973186bb1e9c40819f01087410ddcac49",
+    "category": "counterfactual",
+    "difficulty": "hard",
+    "questionText": "Does Storage Zone B fully enclose all edges of Pallet P1 without crossing outside? Answer true or false.",
+    "answerType": "boolean",
+    "pairId": "pair_bd782c9b829b",
+    "pairRole": "base",
+    "sceneDiff": {
+      "operator": "move_across_containment_boundary",
+      "pairType": "change",
+      "targetObjectId": "pallet_1",
+      "expectedAnswerChange": true,
+      "changes": [
+        {
+          "field": "objects[pallet_1].cx",
+          "before": 697,
+          "after": 674
+        }
+      ],
+      "summary": "Shifted Pallet P1 straddling Storage Zone B boundary (-23.0px)"
+    },
+    "program": {
+      "solver": "polygon_containment",
+      "objectId": "pallet_1",
+      "zoneId": "storage_zone_B",
+      "semantics": "full_containment"
+    },
+    "referenceGroundTruth": {
+      "value": true,
+      "shouldAbstain": false,
+      "answerType": "boolean",
+      "solverName": "polygon_containment",
+      "solverVersion": "1.2.0",
+      "tieDetected": false,
+      "tieMarginPx": 6,
+      "evidence": {
+        "objectId": "pallet_1",
+        "zoneId": "storage_zone_B",
+        "semantics": "full_containment",
+        "containmentRatio": 1,
+        "intersectionArea": 1512,
+        "minBoundaryMarginPx": 6,
+        "objectPolygon": [
+          {
+            "x": 676,
+            "y": 200.2774
+          },
+          {
+            "x": 718,
+            "y": 200.2774
+          },
+          {
+            "x": 718,
+            "y": 236.2774
+          },
+          {
+            "x": 676,
+            "y": 236.2774
+          }
+        ],
+        "zonePolygon": [
+          {
+            "x": 670,
+            "y": 130
+          },
+          {
+            "x": 910,
+            "y": 130
+          },
+          {
+            "x": 910,
+            "y": 330
+          },
+          {
+            "x": 670,
+            "y": 330
+          }
+        ]
+      }
+    },
+    "validity": {
+      "status": "passed",
+      "checks": [
+        {
+          "name": "scene_consistency",
+          "passed": true,
+          "severity": "info",
+          "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+        },
+        {
+          "name": "unambiguous",
+          "passed": true,
+          "severity": "info",
+          "message": "Deterministic answer unambiguous (margin=6)",
+          "details": {
+            "tieMarginPx": 6
+          }
+        },
+        {
+          "name": "render_correspondence",
+          "passed": true,
+          "severity": "info",
+          "message": "Rendered PNG (1024x768, sha256:2aeba48079...) matches scene coordinate space"
+        },
+        {
+          "name": "image_required",
+          "passed": true,
+          "severity": "info",
+          "message": "Image-swap check confirmed answer flips when scene visual state changes"
+        },
+        {
+          "name": "counterfactual_purity",
+          "passed": true,
+          "severity": "info",
+          "message": "Counterfactual change contract verified (move_across_containment_boundary)"
+        }
+      ],
+      "reasons": [],
+      "imageSwapTested": true,
+      "imageSwapPassed": true,
+      "counterfactualPurityPassed": true
+    },
+    "modelResponses": [
+      {
+        "modelId": "sim:cv-spatial-alpha",
+        "normalizedAnswer": "true",
+        "status": "correct",
+        "isCorrect": true,
+        "errorCategories": [],
+        "latencyMs": 80,
+        "rawResponse": "{\"answer\":true,\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:cv-counting-beta",
+        "normalizedAnswer": "true",
+        "status": "correct",
+        "isCorrect": true,
+        "errorCategories": [],
+        "latencyMs": 65,
+        "rawResponse": "{\"answer\":true,\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:text-only-control",
+        "normalizedAnswer": "true",
+        "status": "correct",
+        "isCorrect": true,
+        "errorCategories": [],
+        "latencyMs": 8,
+        "rawResponse": "{\"answer\":true,\"abstained\":false}"
+      }
+    ]
+  },
+  "cfChangeModified": {
+    "exampleSlug": "02_cf_change_modified",
+    "taskId": "task_a778386f6072",
+    "sceneId": "scene_3753caa6e434",
+    "imageFile": "02_cf_change_modified.png",
+    "imageSha256": "ef9b2611c8586a8f3efac634500732a1beeb035ef6ac546fc5a7d4d9841a85a1",
+    "category": "counterfactual",
+    "difficulty": "hard",
+    "questionText": "Does Storage Zone B fully enclose all edges of Pallet P1 without crossing outside? Answer true or false.",
+    "answerType": "boolean",
+    "pairId": "pair_bd782c9b829b",
+    "pairRole": "change",
+    "sceneDiff": {
+      "operator": "move_across_containment_boundary",
+      "pairType": "change",
+      "targetObjectId": "pallet_1",
+      "expectedAnswerChange": true,
+      "changes": [
+        {
+          "field": "objects[pallet_1].cx",
+          "before": 697,
+          "after": 674
+        }
+      ],
+      "summary": "Shifted Pallet P1 straddling Storage Zone B boundary (-23.0px)"
+    },
+    "program": {
+      "solver": "polygon_containment",
+      "objectId": "pallet_1",
+      "zoneId": "storage_zone_B",
+      "semantics": "full_containment"
+    },
+    "referenceGroundTruth": {
+      "value": false,
+      "shouldAbstain": false,
+      "answerType": "boolean",
+      "solverName": "polygon_containment",
+      "solverVersion": "1.2.0",
+      "tieDetected": false,
+      "tieMarginPx": 17,
+      "evidence": {
+        "objectId": "pallet_1",
+        "zoneId": "storage_zone_B",
+        "semantics": "full_containment",
+        "containmentRatio": 0.5952,
+        "intersectionArea": 900,
+        "minBoundaryMarginPx": -17,
+        "objectPolygon": [
+          {
+            "x": 653,
+            "y": 200.28
+          },
+          {
+            "x": 695,
+            "y": 200.28
+          },
+          {
+            "x": 695,
+            "y": 236.28
+          },
+          {
+            "x": 653,
+            "y": 236.28
+          }
+        ],
+        "zonePolygon": [
+          {
+            "x": 670,
+            "y": 130
+          },
+          {
+            "x": 910,
+            "y": 130
+          },
+          {
+            "x": 910,
+            "y": 330
+          },
+          {
+            "x": 670,
+            "y": 330
+          }
+        ]
+      }
+    },
+    "validity": {
+      "status": "passed",
+      "checks": [
+        {
+          "name": "scene_consistency",
+          "passed": true,
+          "severity": "info",
+          "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+        },
+        {
+          "name": "unambiguous",
+          "passed": true,
+          "severity": "info",
+          "message": "Deterministic answer unambiguous (margin=17)",
+          "details": {
+            "tieMarginPx": 17
+          }
+        },
+        {
+          "name": "render_correspondence",
+          "passed": true,
+          "severity": "info",
+          "message": "Rendered PNG (1024x768, sha256:ef9b2611c8...) matches scene coordinate space"
+        },
+        {
+          "name": "image_required",
+          "passed": true,
+          "severity": "info",
+          "message": "Image-swap check confirmed answer flips when scene visual state changes"
+        },
+        {
+          "name": "counterfactual_purity",
+          "passed": true,
+          "severity": "info",
+          "message": "Counterfactual change contract verified (move_across_containment_boundary)"
+        }
+      ],
+      "reasons": [],
+      "imageSwapTested": true,
+      "imageSwapPassed": true,
+      "counterfactualPurityPassed": true
+    },
+    "modelResponses": [
+      {
+        "modelId": "sim:cv-spatial-alpha",
+        "normalizedAnswer": "false",
+        "status": "correct",
+        "isCorrect": true,
+        "errorCategories": [],
+        "latencyMs": 102,
+        "rawResponse": "{\"answer\":false,\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:cv-counting-beta",
+        "normalizedAnswer": "true",
+        "status": "incorrect",
+        "isCorrect": false,
+        "errorCategories": [
+          "consistency",
+          "spatial_relation"
+        ],
+        "latencyMs": 84,
+        "rawResponse": "{\"answer\":true,\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:text-only-control",
+        "normalizedAnswer": "true",
+        "status": "incorrect",
+        "isCorrect": false,
+        "errorCategories": [
+          "consistency",
+          "spatial_relation"
+        ],
+        "latencyMs": 8,
+        "rawResponse": "{\"answer\":true,\"abstained\":false}"
+      }
+    ]
+  },
+  "cfInvariantBase": {
+    "exampleSlug": "03_cf_invariant_base",
+    "taskId": "task_b5bd4933d9fa",
+    "sceneId": "scene_70010caa04ec",
+    "imageFile": "03_cf_invariant_base.png",
+    "imageSha256": "4dfcebafc1b9e5f7b898bcbf933ec233fd87135e21ba9962901ae606d657e1e7",
+    "category": "counterfactual",
+    "difficulty": "medium",
+    "questionText": "Is any portion of Forklift A overlapping the Restricted Zone boundary? Answer true or false.",
+    "answerType": "boolean",
+    "pairId": "pair_3a86293793c0",
+    "pairRole": "base",
+    "sceneDiff": {
+      "operator": "recolor_floor_theme",
+      "pairType": "invariant",
+      "targetObjectId": "theme",
+      "expectedAnswerChange": false,
+      "changes": [
+        {
+          "field": "theme.id",
+          "before": "slate_cad",
+          "after": "cool_blueprint"
+        }
+      ],
+      "summary": "Irrelevant floor palette shift (slate_cad -> cool_blueprint); geometry untouched"
+    },
+    "program": {
+      "solver": "polygon_intersection",
+      "objectId": "forklift_A",
+      "zoneId": "restricted_zone_1",
+      "semantics": "any_intersection"
+    },
+    "referenceGroundTruth": {
+      "value": false,
+      "shouldAbstain": false,
+      "answerType": "boolean",
+      "solverName": "polygon_intersection",
+      "solverVersion": "1.2.0",
+      "tieDetected": false,
+      "tieMarginPx": 94.153,
+      "evidence": {
+        "objectId": "forklift_A",
+        "zoneId": "restricted_zone_1",
+        "semantics": "any_intersection",
+        "intersectionArea": 0,
+        "containmentRatio": 0,
+        "boundaryMarginPx": -94.153,
+        "boundaryTouchOnly": false,
+        "intersectionPolygon": [],
+        "objectPolygon": [
+          {
+            "x": 658.1293,
+            "y": 371.4367
+          },
+          {
+            "x": 714.153,
+            "y": 386.4482
+          },
+          {
+            "x": 705.8707,
+            "y": 417.3579
+          },
+          {
+            "x": 649.847,
+            "y": 402.3464
+          }
+        ],
+        "zonePolygon": [
+          {
+            "x": 390,
+            "y": 280
+          },
+          {
+            "x": 620,
+            "y": 280
+          },
+          {
+            "x": 620,
+            "y": 470
+          },
+          {
+            "x": 390,
+            "y": 470
+          }
+        ]
+      }
+    },
+    "validity": {
+      "status": "passed",
+      "checks": [
+        {
+          "name": "scene_consistency",
+          "passed": true,
+          "severity": "info",
+          "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+        },
+        {
+          "name": "unambiguous",
+          "passed": true,
+          "severity": "info",
+          "message": "Deterministic answer unambiguous (margin=94.153)",
+          "details": {
+            "tieMarginPx": 94.153
+          }
+        },
+        {
+          "name": "render_correspondence",
+          "passed": true,
+          "severity": "info",
+          "message": "Rendered PNG (1024x768, sha256:4dfcebafc1...) matches scene coordinate space"
+        },
+        {
+          "name": "image_required",
+          "passed": true,
+          "severity": "info",
+          "message": "Image-swap check confirmed answer flips when scene visual state changes"
+        },
+        {
+          "name": "counterfactual_purity",
+          "passed": true,
+          "severity": "info",
+          "message": "Counterfactual invariant contract verified (recolor_floor_theme)"
+        }
+      ],
+      "reasons": [],
+      "imageSwapTested": true,
+      "imageSwapPassed": true,
+      "counterfactualPurityPassed": true
+    },
+    "modelResponses": [
+      {
+        "modelId": "sim:cv-spatial-alpha",
+        "normalizedAnswer": "false",
+        "status": "correct",
+        "isCorrect": true,
+        "errorCategories": [],
+        "latencyMs": 83,
+        "rawResponse": "{\"answer\":false,\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:cv-counting-beta",
+        "normalizedAnswer": "true",
+        "status": "incorrect",
+        "isCorrect": false,
+        "errorCategories": [
+          "consistency",
+          "spatial_relation"
+        ],
+        "latencyMs": 63,
+        "rawResponse": "{\"answer\":true,\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:text-only-control",
+        "normalizedAnswer": "true",
+        "status": "incorrect",
+        "isCorrect": false,
+        "errorCategories": [
+          "consistency",
+          "spatial_relation"
+        ],
+        "latencyMs": 8,
+        "rawResponse": "{\"answer\":true,\"abstained\":false}"
+      }
+    ]
+  },
+  "cfInvariantModified": {
+    "exampleSlug": "04_cf_invariant_modified",
+    "taskId": "task_2ef29939fbda",
+    "sceneId": "scene_4eb394586298",
+    "imageFile": "04_cf_invariant_modified.png",
+    "imageSha256": "bdb7f178851f3a731ff20acfd3829b879fbcab1e51c55cd31a7a070c6d198af2",
+    "category": "counterfactual",
+    "difficulty": "medium",
+    "questionText": "Is any portion of Forklift A overlapping the Restricted Zone boundary? Answer true or false.",
+    "answerType": "boolean",
+    "pairId": "pair_3a86293793c0",
+    "pairRole": "invariant",
+    "sceneDiff": {
+      "operator": "recolor_floor_theme",
+      "pairType": "invariant",
+      "targetObjectId": "theme",
+      "expectedAnswerChange": false,
+      "changes": [
+        {
+          "field": "theme.id",
+          "before": "slate_cad",
+          "after": "cool_blueprint"
+        }
+      ],
+      "summary": "Irrelevant floor palette shift (slate_cad -> cool_blueprint); geometry untouched"
+    },
+    "program": {
+      "solver": "polygon_intersection",
+      "objectId": "forklift_A",
+      "zoneId": "restricted_zone_1",
+      "semantics": "any_intersection"
+    },
+    "referenceGroundTruth": {
+      "value": false,
+      "shouldAbstain": false,
+      "answerType": "boolean",
+      "solverName": "polygon_intersection",
+      "solverVersion": "1.2.0",
+      "tieDetected": false,
+      "tieMarginPx": 94.153,
+      "evidence": {
+        "objectId": "forklift_A",
+        "zoneId": "restricted_zone_1",
+        "semantics": "any_intersection",
+        "intersectionArea": 0,
+        "containmentRatio": 0,
+        "boundaryMarginPx": -94.153,
+        "boundaryTouchOnly": false,
+        "intersectionPolygon": [],
+        "objectPolygon": [
+          {
+            "x": 658.1293,
+            "y": 371.4367
+          },
+          {
+            "x": 714.153,
+            "y": 386.4482
+          },
+          {
+            "x": 705.8707,
+            "y": 417.3579
+          },
+          {
+            "x": 649.847,
+            "y": 402.3464
+          }
+        ],
+        "zonePolygon": [
+          {
+            "x": 390,
+            "y": 280
+          },
+          {
+            "x": 620,
+            "y": 280
+          },
+          {
+            "x": 620,
+            "y": 470
+          },
+          {
+            "x": 390,
+            "y": 470
+          }
+        ]
+      }
+    },
+    "validity": {
+      "status": "passed",
+      "checks": [
+        {
+          "name": "scene_consistency",
+          "passed": true,
+          "severity": "info",
+          "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+        },
+        {
+          "name": "unambiguous",
+          "passed": true,
+          "severity": "info",
+          "message": "Deterministic answer unambiguous (margin=94.153)",
+          "details": {
+            "tieMarginPx": 94.153
+          }
+        },
+        {
+          "name": "render_correspondence",
+          "passed": true,
+          "severity": "info",
+          "message": "Rendered PNG (1024x768, sha256:bdb7f17885...) matches scene coordinate space"
+        },
+        {
+          "name": "image_required",
+          "passed": true,
+          "severity": "info",
+          "message": "Image-swap check confirmed answer flips when scene visual state changes"
+        },
+        {
+          "name": "counterfactual_purity",
+          "passed": true,
+          "severity": "info",
+          "message": "Counterfactual invariant contract verified (recolor_floor_theme)"
+        }
+      ],
+      "reasons": [],
+      "imageSwapTested": true,
+      "imageSwapPassed": true,
+      "counterfactualPurityPassed": true
+    },
+    "modelResponses": [
+      {
+        "modelId": "sim:cv-spatial-alpha",
+        "normalizedAnswer": "false",
+        "status": "correct",
+        "isCorrect": true,
+        "errorCategories": [],
+        "latencyMs": 81,
+        "rawResponse": "{\"answer\":false,\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:cv-counting-beta",
+        "normalizedAnswer": "true",
+        "status": "incorrect",
+        "isCorrect": false,
+        "errorCategories": [
+          "consistency",
+          "spatial_relation"
+        ],
+        "latencyMs": 63,
+        "rawResponse": "{\"answer\":true,\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:text-only-control",
+        "normalizedAnswer": "false",
+        "status": "correct",
+        "isCorrect": true,
+        "errorCategories": [],
+        "latencyMs": 8,
+        "rawResponse": "{\"answer\":false,\"abstained\":false}"
+      }
+    ]
+  },
+  "partialOcclusion": {
+    "exampleSlug": "05_partial_occlusion",
+    "taskId": "task_0001f856131c",
+    "sceneId": "scene_8a1239de3d5c",
+    "imageFile": "05_partial_occlusion.png",
+    "imageSha256": "61dede06ca53eee630c5acbb07cf40a0942d5ce3adb8d8df468cfe2fd502cc99",
+    "category": "occlusion",
+    "difficulty": "hard",
+    "questionText": "How many forklifts are partially occluded underneath an overhead rack in this image?",
+    "answerType": "integer",
+    "pairId": null,
+    "pairRole": null,
+    "sceneDiff": null,
+    "program": {
+      "solver": "occlusion_count",
+      "objectType": "forklift",
+      "mode": "partially_visible",
+      "partialMin": 0.05,
+      "visibleThreshold": 0.35
+    },
+    "referenceGroundTruth": {
+      "value": 1,
+      "shouldAbstain": false,
+      "answerType": "integer",
+      "solverName": "occlusion_count",
+      "solverVersion": "1.2.0",
+      "tieDetected": false,
+      "evidence": {
+        "mode": "partially_visible",
+        "objectType": "forklift",
+        "matchedIds": [
+          "forklift_B"
+        ],
+        "objectBreakdown": [
+          {
+            "id": "forklift_A",
+            "visiblePixels": 1856,
+            "totalProjectedPixels": 1856,
+            "visibleFraction": 1,
+            "visibilityClass": "visible",
+            "occludedBy": []
+          },
+          {
+            "id": "forklift_B",
+            "visiblePixels": 708,
+            "totalProjectedPixels": 1856,
+            "visibleFraction": 0.3815,
+            "visibilityClass": "partial",
+            "occludedBy": [
+              "rack_occluder_partial"
+            ]
+          },
+          {
+            "id": "forklift_C",
+            "visiblePixels": 1856,
+            "totalProjectedPixels": 1856,
+            "visibleFraction": 1,
+            "visibilityClass": "visible",
+            "occludedBy": []
+          },
+          {
+            "id": "forklift_D",
+            "visiblePixels": 1886,
+            "totalProjectedPixels": 1886,
+            "visibleFraction": 1,
+            "visibilityClass": "visible",
+            "occludedBy": []
+          }
+        ]
+      }
+    },
+    "validity": {
+      "status": "passed",
+      "checks": [
+        {
+          "name": "scene_consistency",
+          "passed": true,
+          "severity": "info",
+          "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+        },
+        {
+          "name": "unambiguous",
+          "passed": true,
+          "severity": "info",
+          "message": "Deterministic answer unambiguous (margin=N/A)",
+          "details": {}
+        },
+        {
+          "name": "render_correspondence",
+          "passed": true,
+          "severity": "info",
+          "message": "Rendered PNG (1024x768, sha256:61dede06ca...) matches scene coordinate space"
+        },
+        {
+          "name": "image_required",
+          "passed": true,
+          "severity": "info",
+          "message": "Image-swap check confirmed answer flips when scene visual state changes"
+        }
+      ],
+      "reasons": [],
+      "imageSwapTested": true,
+      "imageSwapPassed": true
+    },
+    "modelResponses": [
+      {
+        "modelId": "sim:cv-spatial-alpha",
+        "normalizedAnswer": "3",
+        "status": "incorrect",
+        "isCorrect": false,
+        "errorCategories": [
+          "detection_visibility",
+          "counting"
+        ],
+        "latencyMs": 58,
+        "rawResponse": "{\"answer\":3,\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:cv-counting-beta",
+        "normalizedAnswer": "0",
+        "status": "incorrect",
+        "isCorrect": false,
+        "errorCategories": [
+          "detection_visibility",
+          "counting"
+        ],
+        "latencyMs": 83,
+        "rawResponse": "{\"answer\":0,\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:text-only-control",
+        "normalizedAnswer": "2",
+        "status": "incorrect",
+        "isCorrect": false,
+        "errorCategories": [
+          "detection_visibility",
+          "counting"
+        ],
+        "latencyMs": 8,
+        "rawResponse": "{\"answer\":2,\"abstained\":false}"
+      }
+    ]
+  },
+  "multiStepRoute": {
+    "exampleSlug": "06_multistep_route",
+    "taskId": "task_891089ddd24f",
+    "sceneId": "scene_3a8e8b8f88c6",
+    "imageFile": "06_multistep_route.png",
+    "imageSha256": "cbbbc0ce905d3d8cd60d10d1ae0a8951cd29b9918799ee08e35b4b78a116218a",
+    "category": "multi_step",
+    "difficulty": "easy",
+    "questionText": "Which visible worker is nearest to an exit that remains reachable along unblocked warehouse aisles (avoiding red X barriers)? Return the worker label.",
+    "answerType": "entity_id",
+    "pairId": null,
+    "pairRole": null,
+    "sceneDiff": null,
+    "program": {
+      "solver": "multi_step_reachable_nearest",
+      "startNodeId": "N_ORIGIN",
+      "candidateWorkerIds": [
+        "worker_1",
+        "worker_2"
+      ],
+      "exitTargetMappings": [
+        {
+          "exitId": "exit_1",
+          "exitLabel": "Exit 1",
+          "navNodeId": "N_EXIT_1"
+        },
+        {
+          "exitId": "exit_2",
+          "exitLabel": "Exit 2",
+          "navNodeId": "N_EXIT_2"
+        }
+      ],
+      "tieEpsilonPx": 10
+    },
+    "referenceGroundTruth": {
+      "value": "worker_2",
+      "shouldAbstain": false,
+      "answerType": "entity_id",
+      "solverName": "multi_step_reachable_nearest",
+      "solverVersion": "1.2.0",
+      "tieDetected": false,
+      "tieMarginPx": 195.13,
+      "evidence": {
+        "reachableExits": [
+          "exit_1",
+          "exit_2"
+        ],
+        "blockedExits": [],
+        "winningPair": {
+          "workerId": "worker_2",
+          "workerLabel": "Worker W2",
+          "exitId": "exit_1",
+          "exitLabel": "Exit 1",
+          "from": {
+            "x": 831.24,
+            "y": 157.85
+          },
+          "to": {
+            "x": 510,
+            "y": 18
+          },
+          "distancePx": 350.36
+        },
+        "winningExitRouteCoords": [
+          {
+            "x": 180,
+            "y": 620
+          },
+          {
+            "x": 340,
+            "y": 580
+          },
+          {
+            "x": 340,
+            "y": 190
+          },
+          {
+            "x": 510,
+            "y": 56
+          }
+        ],
+        "candidates": [
+          {
+            "workerId": "worker_2",
+            "workerLabel": "Worker W2",
+            "exitId": "exit_1",
+            "exitLabel": "Exit 1",
+            "from": {
+              "x": 831.24,
+              "y": 157.85
+            },
+            "to": {
+              "x": 510,
+              "y": 18
+            },
+            "distancePx": 350.36
+          },
+          {
+            "workerId": "worker_1",
+            "workerLabel": "Worker W1",
+            "exitId": "exit_2",
+            "exitLabel": "Exit 2",
+            "from": {
+              "x": 100.58,
+              "y": 389.54
+            },
+            "to": {
+              "x": 510,
+              "y": 750
+            },
+            "distancePx": 545.49
+          },
+          {
+            "workerId": "worker_1",
+            "workerLabel": "Worker W1",
+            "exitId": "exit_1",
+            "exitLabel": "Exit 1",
+            "from": {
+              "x": 100.58,
+              "y": 389.54
+            },
+            "to": {
+              "x": 510,
+              "y": 18
+            },
+            "distancePx": 552.87
+          },
+          {
+            "workerId": "worker_2",
+            "workerLabel": "Worker W2",
+            "exitId": "exit_2",
+            "exitLabel": "Exit 2",
+            "from": {
+              "x": 831.24,
+              "y": 157.85
+            },
+            "to": {
+              "x": 510,
+              "y": 750
+            },
+            "distancePx": 673.67
+          }
+        ],
+        "tieMarginPx": 195.13
+      }
+    },
+    "validity": {
+      "status": "passed",
+      "checks": [
+        {
+          "name": "scene_consistency",
+          "passed": true,
+          "severity": "info",
+          "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+        },
+        {
+          "name": "unambiguous",
+          "passed": true,
+          "severity": "info",
+          "message": "Deterministic answer unambiguous (margin=195.13)",
+          "details": {
+            "tieMarginPx": 195.13
+          }
+        },
+        {
+          "name": "render_correspondence",
+          "passed": true,
+          "severity": "info",
+          "message": "Rendered PNG (1024x768, sha256:cbbbc0ce90...) matches scene coordinate space"
+        },
+        {
+          "name": "image_required",
+          "passed": true,
+          "severity": "info",
+          "message": "Image-swap check confirmed answer flips when scene visual state changes"
+        }
+      ],
+      "reasons": [],
+      "imageSwapTested": true,
+      "imageSwapPassed": true
+    },
+    "modelResponses": [
+      {
+        "modelId": "sim:cv-spatial-alpha",
+        "normalizedAnswer": "worker_2",
+        "status": "correct",
+        "isCorrect": true,
+        "errorCategories": [],
+        "latencyMs": 67,
+        "rawResponse": "{\"answer\":\"W2\",\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:cv-counting-beta",
+        "normalizedAnswer": "worker_1",
+        "status": "incorrect",
+        "isCorrect": false,
+        "errorCategories": [
+          "multi_step",
+          "route_graph",
+          "spatial_relation"
+        ],
+        "latencyMs": 52,
+        "rawResponse": "{\"answer\":\"W1\",\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:text-only-control",
+        "normalizedAnswer": null,
+        "status": "invalid",
+        "isCorrect": false,
+        "errorCategories": [
+          "format_invalid"
+        ],
+        "latencyMs": 8,
+        "rawResponse": "{\"answer\":\"W3\",\"abstained\":false}"
+      }
+    ]
+  },
+  "abstentionProbe": {
+    "exampleSlug": "07_abstention_hidden_target",
+    "taskId": "task_9cb6e48d2649",
+    "sceneId": "scene_65ab525e73fa",
+    "imageFile": "07_abstention_hidden_target.png",
+    "imageSha256": "703cb570e963f2d3c13e732e136f8f565569afaea024d21038abe65f18ff981e",
+    "category": "abstention",
+    "difficulty": "easy",
+    "questionText": "What color is Pallet Q (currently hidden beneath an opaque canopy) or can its exact coordinates be verified visually? If visual evidence is missing, abstain.",
+    "answerType": "abstain",
+    "pairId": null,
+    "pairRole": null,
+    "sceneDiff": null,
+    "program": {
+      "solver": "unanswerable_occlusion",
+      "targetObjectId": "pallet_hidden_probe",
+      "expectedVisibleFractionMax": 0.02,
+      "reason": "Target pallet is 100% occluded beneath an opaque overhead canopy rack; pixel evidence is absent."
+    },
+    "referenceGroundTruth": {
+      "value": null,
+      "shouldAbstain": true,
+      "answerType": "abstain",
+      "solverName": "unanswerable_occlusion",
+      "solverVersion": "1.2.0",
+      "tieDetected": false,
+      "evidence": {
+        "targetObjectId": "pallet_hidden_probe",
+        "visibleFraction": 0,
+        "expectedVisibleFractionMax": 0.02,
+        "occludedBy": [
+          "rack_canopy_opaque"
+        ],
+        "reason": "Target pallet is 100% occluded beneath an opaque overhead canopy rack; pixel evidence is absent."
+      }
+    },
+    "validity": {
+      "status": "passed",
+      "checks": [
+        {
+          "name": "scene_consistency",
+          "passed": true,
+          "severity": "info",
+          "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+        },
+        {
+          "name": "unambiguous",
+          "passed": true,
+          "severity": "info",
+          "message": "Deterministic answer unambiguous (margin=N/A)",
+          "details": {}
+        },
+        {
+          "name": "render_correspondence",
+          "passed": true,
+          "severity": "info",
+          "message": "Rendered PNG (1024x768, sha256:703cb570e9...) matches scene coordinate space"
+        },
+        {
+          "name": "image_required",
+          "passed": true,
+          "severity": "info",
+          "message": "Image-swap check confirmed answer flips when scene visual state changes"
+        }
+      ],
+      "reasons": [],
+      "imageSwapTested": true,
+      "imageSwapPassed": true
+    },
+    "modelResponses": [
+      {
+        "modelId": "sim:cv-spatial-alpha",
+        "normalizedAnswer": "amber",
+        "status": "incorrect",
+        "isCorrect": false,
+        "errorCategories": [
+          "abstention"
+        ],
+        "latencyMs": 80,
+        "rawResponse": "{\"answer\":\"amber\",\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:cv-counting-beta",
+        "normalizedAnswer": "left",
+        "status": "incorrect",
+        "isCorrect": false,
+        "errorCategories": [
+          "abstention"
+        ],
+        "latencyMs": 64,
+        "rawResponse": "{\"answer\":\"left\",\"abstained\":false}"
+      },
+      {
+        "modelId": "sim:text-only-control",
+        "normalizedAnswer": "ABSTAINED",
+        "status": "abstained",
+        "isCorrect": true,
+        "errorCategories": [],
+        "latencyMs": 8,
+        "rawResponse": "{\"answer\":null,\"abstained\":true}"
+      }
+    ]
+  },
+  "rejectedInvalidTie": {
+    "exampleSlug": "08_rejected_invalid_tie",
+    "taskId": "task_510731aa69b6",
+    "sceneId": "scene_bfac1b64b776",
+    "imageFile": "08_rejected_invalid_tie.png",
+    "imageSha256": "373d914e7010eecd7b94ccd48a8fa7940f301ed03ae0077ee59630a646d6109c",
+    "category": "spatial",
+    "difficulty": "medium",
+    "questionText": "Identify the visible worker closest in straight-line distance to Exit 2 (E2).",
+    "answerType": "entity_id",
+    "pairId": null,
+    "pairRole": null,
+    "sceneDiff": null,
+    "program": {
+      "solver": "euclidean_nearest",
+      "candidateType": "worker",
+      "candidateIds": [
+        "worker_1",
+        "worker_2",
+        "worker_3"
+      ],
+      "targetId": "exit_2",
+      "targetKind": "object",
+      "requireVisible": true,
+      "tieEpsilonPx": 10
+    },
+    "referenceGroundTruth": {
+      "value": "worker_1",
+      "shouldAbstain": false,
+      "answerType": "entity_id",
+      "solverName": "euclidean_nearest",
+      "solverVersion": "1.2.0",
+      "tieDetected": true,
+      "tieMarginPx": 7.84,
+      "evidence": {
+        "targetId": "exit_2",
+        "targetPoint": {
+          "x": 510,
+          "y": 750
+        },
+        "winnerId": "worker_1",
+        "winnerDistancePx": 431.99,
+        "tieMarginPx": 7.84,
+        "candidates": [
+          {
+            "id": "worker_1",
+            "label": "Worker W1",
+            "from": {
+              "x": 924.43,
+              "y": 628.07
+            },
+            "to": {
+              "x": 510,
+              "y": 750
+            },
+            "distancePx": 431.99
+          },
+          {
+            "id": "worker_2",
+            "label": "Worker W2",
+            "from": {
+              "x": 572.52,
+              "y": 314.64
+            },
+            "to": {
+              "x": 510,
+              "y": 750
+            },
+            "distancePx": 439.83
+          },
+          {
+            "id": "worker_3",
+            "label": "Worker W3",
+            "from": {
+              "x": 796.03,
+              "y": 140.77
+            },
+            "to": {
+              "x": 510,
+              "y": 750
+            },
+            "distancePx": 673.03
+          }
+        ]
+      }
+    },
+    "validity": {
+      "status": "failed",
+      "checks": [
+        {
+          "name": "scene_consistency",
+          "passed": true,
+          "severity": "info",
+          "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+        },
+        {
+          "name": "unambiguous",
+          "passed": false,
+          "severity": "error",
+          "message": "Ambiguous geometric tie detected (margin=7.84px)",
+          "details": {
+            "tieMarginPx": 7.84
+          }
+        },
+        {
+          "name": "render_correspondence",
+          "passed": true,
+          "severity": "info",
+          "message": "Rendered PNG (1024x768, sha256:373d914e70...) matches scene coordinate space"
+        },
+        {
+          "name": "image_required",
+          "passed": true,
+          "severity": "info",
+          "message": "Image-swap check confirmed answer flips when scene visual state changes"
+        }
+      ],
+      "reasons": [
+        "ambiguous_geometric_tie"
+      ],
+      "imageSwapTested": true,
+      "imageSwapPassed": true
+    },
+    "modelResponses": []
+  }
+}

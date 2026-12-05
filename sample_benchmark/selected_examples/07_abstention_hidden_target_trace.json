@@ -1,0 +1,103 @@
+{
+  "exampleSlug": "07_abstention_hidden_target",
+  "taskId": "task_9cb6e48d2649",
+  "sceneId": "scene_65ab525e73fa",
+  "imageFile": "07_abstention_hidden_target.png",
+  "imageSha256": "703cb570e963f2d3c13e732e136f8f565569afaea024d21038abe65f18ff981e",
+  "category": "abstention",
+  "difficulty": "easy",
+  "questionText": "What color is Pallet Q (currently hidden beneath an opaque canopy) or can its exact coordinates be verified visually? If visual evidence is missing, abstain.",
+  "answerType": "abstain",
+  "pairId": null,
+  "pairRole": null,
+  "sceneDiff": null,
+  "program": {
+    "solver": "unanswerable_occlusion",
+    "targetObjectId": "pallet_hidden_probe",
+    "expectedVisibleFractionMax": 0.02,
+    "reason": "Target pallet is 100% occluded beneath an opaque overhead canopy rack; pixel evidence is absent."
+  },
+  "referenceGroundTruth": {
+    "value": null,
+    "shouldAbstain": true,
+    "answerType": "abstain",
+    "solverName": "unanswerable_occlusion",
+    "solverVersion": "1.2.0",
+    "tieDetected": false,
+    "evidence": {
+      "targetObjectId": "pallet_hidden_probe",
+      "visibleFraction": 0,
+      "expectedVisibleFractionMax": 0.02,
+      "occludedBy": [
+        "rack_canopy_opaque"
+      ],
+      "reason": "Target pallet is 100% occluded beneath an opaque overhead canopy rack; pixel evidence is absent."
+    }
+  },
+  "validity": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "scene_consistency",
+        "passed": true,
+        "severity": "info",
+        "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+      },
+      {
+        "name": "unambiguous",
+        "passed": true,
+        "severity": "info",
+        "message": "Deterministic answer unambiguous (margin=N/A)",
+        "details": {}
+      },
+      {
+        "name": "render_correspondence",
+        "passed": true,
+        "severity": "info",
+        "message": "Rendered PNG (1024x768, sha256:703cb570e9...) matches scene coordinate space"
+      },
+      {
+        "name": "image_required",
+        "passed": true,
+        "severity": "info",
+        "message": "Image-swap check confirmed answer flips when scene visual state changes"
+      }
+    ],
+    "reasons": [],
+    "imageSwapTested": true,
+    "imageSwapPassed": true
+  },
+  "modelResponses": [
+    {
+      "modelId": "sim:cv-spatial-alpha",
+      "normalizedAnswer": "amber",
+      "status": "incorrect",
+      "isCorrect": false,
+      "errorCategories": [
+        "abstention"
+      ],
+      "latencyMs": 80,
+      "rawResponse": "{\"answer\":\"amber\",\"abstained\":false}"
+    },
+    {
+      "modelId": "sim:cv-counting-beta",
+      "normalizedAnswer": "left",
+      "status": "incorrect",
+      "isCorrect": false,
+      "errorCategories": [
+        "abstention"
+      ],
+      "latencyMs": 64,
+      "rawResponse": "{\"answer\":\"left\",\"abstained\":false}"
+    },
+    {
+      "modelId": "sim:text-only-control",
+      "normalizedAnswer": "ABSTAINED",
+      "status": "abstained",
+      "isCorrect": true,
+      "errorCategories": [],
+      "latencyMs": 8,
+      "rawResponse": "{\"answer\":null,\"abstained\":true}"
+    }
+  ]
+}

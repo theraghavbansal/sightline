@@ -1,0 +1,217 @@
+{
+  "exampleSlug": "06_multistep_route",
+  "taskId": "task_891089ddd24f",
+  "sceneId": "scene_3a8e8b8f88c6",
+  "imageFile": "06_multistep_route.png",
+  "imageSha256": "cbbbc0ce905d3d8cd60d10d1ae0a8951cd29b9918799ee08e35b4b78a116218a",
+  "category": "multi_step",
+  "difficulty": "easy",
+  "questionText": "Which visible worker is nearest to an exit that remains reachable along unblocked warehouse aisles (avoiding red X barriers)? Return the worker label.",
+  "answerType": "entity_id",
+  "pairId": null,
+  "pairRole": null,
+  "sceneDiff": null,
+  "program": {
+    "solver": "multi_step_reachable_nearest",
+    "startNodeId": "N_ORIGIN",
+    "candidateWorkerIds": [
+      "worker_1",
+      "worker_2"
+    ],
+    "exitTargetMappings": [
+      {
+        "exitId": "exit_1",
+        "exitLabel": "Exit 1",
+        "navNodeId": "N_EXIT_1"
+      },
+      {
+        "exitId": "exit_2",
+        "exitLabel": "Exit 2",
+        "navNodeId": "N_EXIT_2"
+      }
+    ],
+    "tieEpsilonPx": 10
+  },
+  "referenceGroundTruth": {
+    "value": "worker_2",
+    "shouldAbstain": false,
+    "answerType": "entity_id",
+    "solverName": "multi_step_reachable_nearest",
+    "solverVersion": "1.2.0",
+    "tieDetected": false,
+    "tieMarginPx": 195.13,
+    "evidence": {
+      "reachableExits": [
+        "exit_1",
+        "exit_2"
+      ],
+      "blockedExits": [],
+      "winningPair": {
+        "workerId": "worker_2",
+        "workerLabel": "Worker W2",
+        "exitId": "exit_1",
+        "exitLabel": "Exit 1",
+        "from": {
+          "x": 831.24,
+          "y": 157.85
+        },
+        "to": {
+          "x": 510,
+          "y": 18
+        },
+        "distancePx": 350.36
+      },
+      "winningExitRouteCoords": [
+        {
+          "x": 180,
+          "y": 620
+        },
+        {
+          "x": 340,
+          "y": 580
+        },
+        {
+          "x": 340,
+          "y": 190
+        },
+        {
+          "x": 510,
+          "y": 56
+        }
+      ],
+      "candidates": [
+        {
+          "workerId": "worker_2",
+          "workerLabel": "Worker W2",
+          "exitId": "exit_1",
+          "exitLabel": "Exit 1",
+          "from": {
+            "x": 831.24,
+            "y": 157.85
+          },
+          "to": {
+            "x": 510,
+            "y": 18
+          },
+          "distancePx": 350.36
+        },
+        {
+          "workerId": "worker_1",
+          "workerLabel": "Worker W1",
+          "exitId": "exit_2",
+          "exitLabel": "Exit 2",
+          "from": {
+            "x": 100.58,
+            "y": 389.54
+          },
+          "to": {
+            "x": 510,
+            "y": 750
+          },
+          "distancePx": 545.49
+        },
+        {
+          "workerId": "worker_1",
+          "workerLabel": "Worker W1",
+          "exitId": "exit_1",
+          "exitLabel": "Exit 1",
+          "from": {
+            "x": 100.58,
+            "y": 389.54
+          },
+          "to": {
+            "x": 510,
+            "y": 18
+          },
+          "distancePx": 552.87
+        },
+        {
+          "workerId": "worker_2",
+          "workerLabel": "Worker W2",
+          "exitId": "exit_2",
+          "exitLabel": "Exit 2",
+          "from": {
+            "x": 831.24,
+            "y": 157.85
+          },
+          "to": {
+            "x": 510,
+            "y": 750
+          },
+          "distancePx": 673.67
+        }
+      ],
+      "tieMarginPx": 195.13
+    }
+  },
+  "validity": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "scene_consistency",
+        "passed": true,
+        "severity": "info",
+        "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+      },
+      {
+        "name": "unambiguous",
+        "passed": true,
+        "severity": "info",
+        "message": "Deterministic answer unambiguous (margin=195.13)",
+        "details": {
+          "tieMarginPx": 195.13
+        }
+      },
+      {
+        "name": "render_correspondence",
+        "passed": true,
+        "severity": "info",
+        "message": "Rendered PNG (1024x768, sha256:cbbbc0ce90...) matches scene coordinate space"
+      },
+      {
+        "name": "image_required",
+        "passed": true,
+        "severity": "info",
+        "message": "Image-swap check confirmed answer flips when scene visual state changes"
+      }
+    ],
+    "reasons": [],
+    "imageSwapTested": true,
+    "imageSwapPassed": true
+  },
+  "modelResponses": [
+    {
+      "modelId": "sim:cv-spatial-alpha",
+      "normalizedAnswer": "worker_2",
+      "status": "correct",
+      "isCorrect": true,
+      "errorCategories": [],
+      "latencyMs": 67,
+      "rawResponse": "{\"answer\":\"W2\",\"abstained\":false}"
+    },
+    {
+      "modelId": "sim:cv-counting-beta",
+      "normalizedAnswer": "worker_1",
+      "status": "incorrect",
+      "isCorrect": false,
+      "errorCategories": [
+        "multi_step",
+        "route_graph",
+        "spatial_relation"
+      ],
+      "latencyMs": 52,
+      "rawResponse": "{\"answer\":\"W1\",\"abstained\":false}"
+    },
+    {
+      "modelId": "sim:text-only-control",
+      "normalizedAnswer": null,
+      "status": "invalid",
+      "isCorrect": false,
+      "errorCategories": [
+        "format_invalid"
+      ],
+      "latencyMs": 8,
+      "rawResponse": "{\"answer\":\"W3\",\"abstained\":false}"
+    }
+  ]
+}

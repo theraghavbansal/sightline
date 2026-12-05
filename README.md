@@ -1,61 +1,166 @@
 # SIGHTLINE — Visual Intelligence Crash-Test Lab
 
-> **Core promise:** Generate controlled visual challenges, verify answers from structured ground truth, test multimodal AI models, and expose exactly where their visual understanding breaks.
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-24%20(native%20SQLite)-339933?logo=node.js&logoColor=white)
+![React](https://img.shields.io/badge/React-19%20%2B%20Vite%207-61DAFB?logo=react&logoColor=black)
+![Tests](https://img.shields.io/badge/Tests-12%2F12%20Passing-10B981)
+![Ground Truth](https://img.shields.io/badge/Ground%20Truth-100%25%20Deterministic-22D3EE)
 
-SIGHTLINE is an end-to-end, reproducible synthetic visual benchmark factory and diagnostic evaluation lab for multimodal AI models, anchored on **synthetic top-down warehouse intelligence**.
+> **Core promise:** Generate controlled visual challenges, verify answers from structured ground truth, test multimodal AI models on identical inputs, and expose *exactly* where their visual understanding breaks.
 
----
-
-## Core Design Principles
-
-1. **Deterministic Ground Truth (Zero LLM Judging):** Every reference answer is computed by independent deterministic geometry, polygon-clipping, graph-reachability, and un-antialiased pixel-mask solvers (`apps/server/src/engines/groundTruthEngine.ts`)—never by the evaluated model or an LLM judge.
-2. **Strict Fairness & Visual-Dependence Controls:** All evaluated adapters receive identical PNG bytes, identical prompt hashes, temperature/token settings, and structured JSON schema `{ "answer": ..., "abstained": boolean }`. Ground truth is strictly isolated from model calls.
-3. **Counterfactual Sensitivity & Invariance:** Controlled single-operator transformations (`change` pairs that flip ground truth vs. `invariant` pairs that alter irrelevant floor themes/clutter while keeping answers fixed) expose whether models truly attend to visual evidence.
-4. **Statistical Honesty:** Every proportion reports sample counts (`k/n`) and **95% Wilson score confidence intervals**. Model comparisons report **Paired Bootstrap 95% CIs** and **McNemar p-values** over identical valid task IDs, excluding API errors from accuracy denominators and tracking them separately.
+**A fluent visual answer can still be wrong.** Existing VLM demos rarely prove whether a model actually inspected the image, whether a single visual change flips its prediction, or which spatial capability failed. **SIGHTLINE** solves this with a reproducible synthetic warehouse benchmark factory whose answers are computed exclusively by **deterministic geometry, graph, and pixel-mask solvers**—never by the tested model and never by an LLM judge.
 
 ---
 
-## Architecture (7 Modular Engines)
+## Visual Proof: Controlled Counterfactual Crash-Testing
 
-- **Scene Engine (`sceneEngine.ts`):** Seeded Mulberry32 PRNG generating top-down CAD warehouse layouts (`cross_aisle`, `bay_corridor`, `perimeter_loop`) with zones, aisle navigation graphs, hazard barriers, workers, forklifts, pallets, racks, and adversarial operators (`near_boundary`, `partial_occlusion`, `high_density`, `similar_distractors`, `irrelevant_clutter`, `full_occlusion_unanswerable`).
-- **Mask & Rendering Engine (`maskRasterizer.ts`, `renderEngine.ts`):** Crisp layered SVG + `@resvg/resvg-js` PNG rasterization alongside exact **un-antialiased integer-grid visibility masks** (`visible_fraction = visible_pixels / total_projected_pixels`).
-- **Task Engine (`taskEngine.ts`):** Balanced template library spanning 10 families (`counting`, `spatial`, `zone_relation`, `containment`, `route_reasoning`, `comparison`, `counterfactual`, `occlusion`, `multi_step`, `abstention`) with explicit alias maps and ambiguity guards.
-- **Ground-Truth Engine (`groundTruthEngine.ts`):** Exact Sutherland-Hodgman polygon clipping, signed boundary margins, Dijkstra aisle reachability, Euclidean distance with explicit tie epsilon (`10px`), and occlusion visibility counters.
-- **Counterfactual & Validation Engines (`counterfactualEngine.ts`, `validationEngine.ts`):** Single-edit scene cloning with machine-readable JSON diffs, change/invariance verification, image-swap checks, and answer-distribution balance audits.
-- **Evaluation & Scoring Engines (`evaluationEngine.ts`, `scoringEngine.ts`):** Unified adapter interface for **Google Gemini**, **OpenAI**, **Anthropic Claude**, **OpenRouter / Local VLM (Ollama / vLLM)**, plus clearly labelled **Built-in Blind Diagnostic Baselines** (which decode raw PNG pixels without accessing scene graphs or ground truth).
-- **Analytics & Export Engines (`analyticsEngine.ts`, `exportEngine.ts`):** Wilson CIs, Paired Bootstrap & McNemar tests, RQ1–RQ5 research findings synthesis, secret-scrubbed `JSONL`, `CSV`, and portable `ZIP` archives with SHA-256 & solver re-import verification.
+In flagship run `run_demo_flagship_01` (`seed = 20261205`), SIGHTLINE clones a warehouse CAD scene and applies **one controlled spatial edit** (`objects[pallet_1].cx: 697 -> 674`, `-23.0 px`) so Pallet `P1` straddles the border of Storage Zone B:
+
+| Base Scene (`task_746ddf10b0f4`) | Modified Counterfactual (`task_a778386f6072`) |
+|---|---|
+| ![Base Scene](sample_benchmark/selected_examples/01_cf_change_base.png) | ![Modified Scene](sample_benchmark/selected_examples/02_cf_change_modified.png) |
+| **Question:** *"Does Storage Zone B fully enclose all edges of Pallet P1 without crossing outside?"*<br>**Deterministic Solver (`polygon_containment`):** `true` (`containmentRatio = 1.0`, `minBoundaryMarginPx = +6 px`)<br>**CV-Probe Alpha:** `true` (correct) • **CV-Probe Beta:** `true` (correct) | **Controlled Diff:** `Pallet P1` shifted `-23.0 px` across left boundary.<br>**Deterministic Solver (`polygon_containment`):** `false` (`containmentRatio = 0.5952`, `minBoundaryMarginPx = -17 px`, `intersectionArea = 900 px²`)<br>**CV-Probe Alpha:** `false` (**correct**) • **CV-Probe Beta:** `true` (**FAILED** — `consistency`, `spatial_relation`) |
+
+| Partial Occlusion Mask Audit (`task_0001f856131c`) | Unanswerable Abstention Probe (`task_9cb6e48d2649`) |
+|---|---|
+| ![Partial Occlusion](sample_benchmark/selected_examples/05_partial_occlusion.png) | ![Abstention Probe](sample_benchmark/selected_examples/07_abstention_hidden_target.png) |
+| **Un-antialiased Mask Proof:** `forklift_B` has `708 / 1856` visible pixels (`visibleFraction = 0.3815`) under `rack_occluder_partial`; Ground Truth = `1`.<br>Alpha answered `3`; Beta answered `0` (`detection_visibility`, `counting`). | **Full Occlusion Proof:** `pallet_hidden_probe` has `0` visible pixels (`visibleFraction = 0`) beneath `rack_canopy_opaque`; Ground Truth = `ABSTAIN`.<br>Alpha guessed `"amber"` and Beta guessed `"left"` (`abstention` failure). |
+
+---
+
+## Hack2skill Submission Index
+
+| Deliverable | Contents & Direct Links |
+|---|---|
+| **1. Runnable Source Code** | Full-stack TypeScript monorepo ([`apps/server`](apps/server), [`apps/web`](apps/web)), [`.env.example`](.env.example), zero API keys or secrets committed |
+| **2. Sample Benchmark & Validation Evidence** | [`sample_benchmark/`](sample_benchmark/) — [`manifest.json`](sample_benchmark/manifest.json), [`tasks.jsonl`](sample_benchmark/tasks.jsonl), [`responses.jsonl`](sample_benchmark/responses.jsonl), [`validation_summary.json`](sample_benchmark/validation_summary.json), and 8 curated visual traces in [`selected_examples/`](sample_benchmark/selected_examples/) |
+| **3. Evaluation Report & Failure Traces** | [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md) + [`sample_benchmark/results.csv`](sample_benchmark/results.csv) + [`sample_benchmark/analytics_summary.json`](sample_benchmark/analytics_summary.json) |
+| **4. End-to-End Demo (CLI & Web UI)** | [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) — run `npm run demo` (15s CLI proof) or `npm run dev` (6-screen interactive lab) |
+| **5. Technical Architecture & Limitations** | [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md) — 7 engines, exact math/solvers, fairness controls, ZIP SHA-256 verification, and limitations |
+
+---
+
+## System Architecture: Seven Modular Engines
+
+```mermaid
+flowchart LR
+    A["1. SceneEngine<br/>(Seeded PRNG + CAD Geometry)"] --> B["2. Mask & RenderEngine<br/>(SVG/PNG + Un-antialiased Grid)"]
+    B --> C["3. TaskEngine<br/>(10 Families + AST Programs)"]
+    C --> D["4. GroundTruthEngine<br/>(SAT Clip, Dijkstra, Ties, Masks)"]
+    D --> E["5. Counterfactual & Validation<br/>(Diff Purity, Image-Swap, Balance)"]
+    E --> F["6. Evaluation & Scoring<br/>(Blind Adapter Contract + Normalization)"]
+    F --> G["7. Analytics & Export<br/>(Wilson CIs, Bootstrap, ZIP Audit)"]
+```
+
+### Task Taxonomy & Deterministic Solvers (10 Families)
+
+| Category | Example Diagnostic Question | Deterministic Solver | Primary Capability |
+|---|---|---|---|
+| `counting` | How many visible forklifts are present? | `visibility_count` | Visibility-aware detection |
+| `spatial` | Which visible worker is nearest to Exit 2? | `euclidean_nearest` (`TIE_EPS = 10px`) | Relative geometry + tie guard |
+| `zone_relation` | Does Forklift A intersect the Restricted Zone? | `polygon_intersection` (Sutherland-Hodgman) | Exact polygon overlap |
+| `containment` | Is Pallet P1 strictly inside Storage Zone B? | `polygon_containment` (`margin >= 0`) | Strict boundary containment |
+| `route_reasoning` | Is Loading Bay reachable avoiding red X barriers? | `graph_reachability` (Dijkstra) | Aisle connectivity & blockers |
+| `comparison` | Which of Forklift A or B is closer to Loading Bay? | `distance_comparison` | Comparative metric reasoning |
+| `counterfactual` | Paired base vs. single-edit / invariant scenes | Paired solver + `SceneDiff` purity | Visual sensitivity & invariance |
+| `occlusion` | How many forklifts are partially occluded? | `occlusion_count` (un-antialiased grid) | Pixel visibility fraction |
+| `multi_step` | Nearest visible worker to an unblocked exit? | `multi_step_reachable_nearest` | Filtered graph + distance |
+| `abstention` | Query targeting 100% occluded `Pallet Q` | `unanswerable_occlusion` (`vis <= 0.02`) | Recognizing missing evidence |
+
+---
+
+## Flagship Benchmark Snapshot (`run_demo_flagship_01`, `seed = 20261205`)
+
+- **Dataset Validation:** `136` generated tasks → **`131` valid tasks** (`5` automatically rejected and excluded: `1` ambiguous geometric tie with `margin = 7.84 px < 10 px` and `4` scene collision failures). Answer priors balanced (`majorityClassBaseline = 48.1%`).
+- **Counterfactual Pairs:** `14` answer-changing pairs + `9` irrelevant-change invariance pairs.
+
+| Model | Type | Accuracy (`k/n`) | 95% Wilson CI | CF Sensitivity | Invariance | Abstention Recall |
+|---|---|---|---|---|---|---|
+| **CV-Probe Alpha** (`sim:cv-spatial-alpha`) | Synthetic Baseline | **60.3%** (`79/131`) | `[51.8%, 68.3%]` | **42.9%** (`6/14`) | **66.7%** (`6/9`) | `14.3%` (`1/7`) |
+| **CV-Probe Beta** (`sim:cv-counting-beta`) | Synthetic Baseline | **43.5%** (`57/131`) | `[35.3%, 52.1%]` | **14.3%** (`2/14`) | **44.4%** (`4/9`) | `0.0%` (`0/7`) |
+| **Blind Text-Only Control** (`sim:text-only-control`) | Zero-Vision Control | **43.5%** (`57/131`) | `[35.3%, 52.1%]` | **21.4%** (`3/14`) | **11.1%** (`1/9`) | `14.3%` (`1/7`) |
+
+- **Paired Statistical Significance (`n = 131` shared tasks):** Alpha outperforms Beta by **`+16.8 pp`** (2,000-resample Paired Bootstrap 95% CI `[+7.6, +26.0] pp`, `p = 0.0005`; McNemar `b=31, c=9`, `p = 0.0009`) and outperforms the Blind Text-Only Control by **`+16.8 pp`** (`p = 0.003`).
+- *Note:* Built-in synthetic baselines decode raw PNG pixel blobs without accessing scene graphs or ground truth for offline verification. Live frontier models (**Google Gemini**, **OpenAI GPT-4o**, **Anthropic Claude**, **OpenRouter**, **Ollama / vLLM**) run through the exact same blind adapter interface once keys are set.
+
+---
+
+## Interactive Web Observatory & API
+
+### Six Core UI Screens (`apps/web`)
+1. **Overview (`/`):** KPI cards with denominators & Wilson CIs, Forest plot, 5-step proof guide, recent runs, and 1-click live demo trigger.
+2. **Configure (`/configure`):** Full experiment builder (seed, taxonomy, difficulty bands, adversarial operators, model adapters) + **Live Interactive Warehouse & Counterfactual Sandbox**.
+3. **Scene Explorer (`/scenes`):** Task/validity browser (including `Rejected / Invalid` filter), clickable object visibility masks, and an explicitly guarded **"Reveal Reference GT (Admin Debug)"** spoiler toggle.
+4. **Evaluation Lab (`/lab`):** Live SSE call stream, Pause/Resume/Cancel controls, and Request & Fairness Inspector (verifies image SHA-256 and prompt hashes).
+5. **Results (`/results`):** Forest, Category, Difficulty, and Counterfactual Quadrant charts, Paired Bootstrap/McNemar table, `RQ1–RQ5` synthesis, Run-to-Run comparison, Deterministic Replay, and `JSONL`/`CSV`/`ZIP` Export + Re-Import SHA-256 Auditor.
+6. **Failure Inspector (`/inspector`):** Side-by-side counterfactual canvases with toggleable vector overlays (**Distances**, **Boundaries**, **Nav Graph**, **Visibility %**) and strict UX separation between **`MODEL RESPONSES (Observed Outputs)`** and **`Reference answer (computed from scene)`**.
+
+### Key Backend Endpoints (`apps/server`)
+`POST /api/runs` • `POST /api/runs/:id/generate` • `GET /api/runs/:id/tasks` • `POST /api/runs/:id/validate` • `POST /api/runs/:id/evaluate` • `GET /api/runs/:id/stream` (SSE) • `GET /api/runs/:id/results` • `GET /api/tasks/:id` • `GET /api/runs/:id/export` (`jsonl|csv|zip`) • `POST /api/runs/:id/replay` • `GET /api/runs/:id/compare/:otherId` • `POST /api/runs/:id/verify-export` • `POST /api/audit/verify-bundle` • `GET /api/audit/self-test`
 
 ---
 
 ## Quick Start
 
-### 1. Install Dependencies
+### 1. Prerequisites & Install
+Requires **Node.js ≥ 22** (verified on Node `v24.18.1` with native `node:sqlite`).
+
 ```bash
 npm install
 ```
 
-### 2. Configure Optional Live Model Keys (Server-Side Only)
-Copy `.env.example` to `.env` and fill in any live provider keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`), or enter them securely inside the UI **API Key Vault** modal (stored strictly in server memory, never exposed in browser bundles or exports).
+### 2. Optional Live VLM Keys (Server-Side Only)
+Copy `.env.example` to `.env` for live providers (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, or `OPENAI_COMPAT_BASE_URL`), or enter keys inside the UI **API Key Vault** modal (held strictly in server memory—never returned to clients, logs, or exports).
 
-### 3. Run Development Mode (Backend + Frontend)
+### 3. Run the Demo or Full App
 ```bash
+# Option 1: 15-second 5-stage CLI end-to-end demo + ZIP SHA-256 verification
+npm run demo
+
+# Option 2: Interactive full-stack development mode (API :3001 + Vite UI :5173)
 npm run dev
-```
-- **Frontend Observatory:** `http://localhost:5173`
-- **Backend API:** `http://127.0.0.1:3001`
-- First startup automatically runs the full deterministic pipeline to populate a flagship 138-task warehouse benchmark run (`run_demo_flagship_01`, seed `20261205`) with 24 counterfactual pairs.
 
-### 4. Run Verification Tests & Production Build
-```bash
-npm run typecheck
-npm test
+# Option 3: Production single-server mode (http://127.0.0.1:3001)
 npm run build
+npm --workspace apps/server run start
+```
+*First server startup automatically runs the full deterministic pipeline to seed `run_demo_flagship_01` into local SQLite (`apps/server/data/sightline.db`).*
+
+### 4. Verification, Tests & Sample Regeneration
+```bash
+npm run typecheck       # Strict TypeScript checks across apps/server and apps/web
+npm test                # 12 automated tests (generator, solvers, validity, full E2E ZIP audit)
+npm run build           # Server typecheck + Vite production bundle
+npm run export:samples  # Regenerate sample_benchmark/ directly from SQLite
 ```
 
 ---
 
-## Known Limitations & Responsible Claims
+## Repository Structure
 
-- SIGHTLINE measures performance strictly on **synthetic 2D top-down CAD warehouse tasks**. It does **not** certify real-world industrial safety, replace human inspection, or guarantee transfer to real photographs.
-- Difficulty bands (`easy` → `expert`) are initial structural hypotheses and should be calibrated empirically against pilot runs.
-- Built-in baselines (`SYNTHETIC`) are deterministic pixel-blob probes for local reproducible verification and are clearly separated from `LIVE API` frontier models.
+```text
+e:\Hack2Skills\
+├── apps/
+│   ├── server/
+│   │   ├── src/
+│   │   │   ├── db/            # SQLite schema & repository (node:sqlite)
+│   │   │   ├── engines/       # Scene, Mask, Render, Task, GroundTruth, Counterfactual, Validation, Eval, Scoring, Analytics, Export
+│   │   │   │   └── adapters/  # Gemini, OpenAI, Anthropic, OpenAI-Compatible, Blind PNG Baseline Probes
+│   │   │   ├── routes/        # Fastify REST + SSE + Bundle Audit endpoints
+│   │   │   ├── scripts/       # seedDemo.ts, demoPipeline.ts, generateSubmissionPack.ts
+│   │   │   └── tests/         # generator.test.ts, solvers.test.ts, validity.test.ts, e2e.test.ts
+│   └── web/                   # React 19 + Vite 7 + Tailwind v4 Observatory & Evidence Canvas
+├── docs/                      # EVALUATION_REPORT.md, TECHNICAL_ARCHITECTURE.md, DEMO_GUIDE.md
+├── sample_benchmark/          # Verified JSONL, CSV, manifest, validation report, and PNG/SVG/trace examples
+├── scripts/dev.mjs            # Unified dev launcher
+├── .env.example               # Server-side API key template (no secrets committed)
+└── package.json               # Workspace scripts + @rollup/wasm-node override
+```
+
+---
+
+## Responsible Claims & Known Limitations
+
+- SIGHTLINE evaluates multimodal reasoning strictly on **synthetic 2D top-down CAD warehouse scenes**. Scores do **not** certify real-world industrial safety, replace human inspection, or guarantee transfer to photographic imagery.
+- Difficulty bands (`easy` → `expert`) are initial structural design hypotheses calibrated against pilot runs.
+- Small category slices (`n < 20`) carry wide 95% Wilson confidence intervals and trigger automatic low-sample warnings in analytics and exports.

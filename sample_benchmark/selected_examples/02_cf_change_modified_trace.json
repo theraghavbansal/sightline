@@ -1,0 +1,163 @@
+{
+  "exampleSlug": "02_cf_change_modified",
+  "taskId": "task_a778386f6072",
+  "sceneId": "scene_3753caa6e434",
+  "imageFile": "02_cf_change_modified.png",
+  "imageSha256": "ef9b2611c8586a8f3efac634500732a1beeb035ef6ac546fc5a7d4d9841a85a1",
+  "category": "counterfactual",
+  "difficulty": "hard",
+  "questionText": "Does Storage Zone B fully enclose all edges of Pallet P1 without crossing outside? Answer true or false.",
+  "answerType": "boolean",
+  "pairId": "pair_bd782c9b829b",
+  "pairRole": "change",
+  "sceneDiff": {
+    "operator": "move_across_containment_boundary",
+    "pairType": "change",
+    "targetObjectId": "pallet_1",
+    "expectedAnswerChange": true,
+    "changes": [
+      {
+        "field": "objects[pallet_1].cx",
+        "before": 697,
+        "after": 674
+      }
+    ],
+    "summary": "Shifted Pallet P1 straddling Storage Zone B boundary (-23.0px)"
+  },
+  "program": {
+    "solver": "polygon_containment",
+    "objectId": "pallet_1",
+    "zoneId": "storage_zone_B",
+    "semantics": "full_containment"
+  },
+  "referenceGroundTruth": {
+    "value": false,
+    "shouldAbstain": false,
+    "answerType": "boolean",
+    "solverName": "polygon_containment",
+    "solverVersion": "1.2.0",
+    "tieDetected": false,
+    "tieMarginPx": 17,
+    "evidence": {
+      "objectId": "pallet_1",
+      "zoneId": "storage_zone_B",
+      "semantics": "full_containment",
+      "containmentRatio": 0.5952,
+      "intersectionArea": 900,
+      "minBoundaryMarginPx": -17,
+      "objectPolygon": [
+        {
+          "x": 653,
+          "y": 200.28
+        },
+        {
+          "x": 695,
+          "y": 200.28
+        },
+        {
+          "x": 695,
+          "y": 236.28
+        },
+        {
+          "x": 653,
+          "y": 236.28
+        }
+      ],
+      "zonePolygon": [
+        {
+          "x": 670,
+          "y": 130
+        },
+        {
+          "x": 910,
+          "y": 130
+        },
+        {
+          "x": 910,
+          "y": 330
+        },
+        {
+          "x": 670,
+          "y": 330
+        }
+      ]
+    }
+  },
+  "validity": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "scene_consistency",
+        "passed": true,
+        "severity": "info",
+        "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+      },
+      {
+        "name": "unambiguous",
+        "passed": true,
+        "severity": "info",
+        "message": "Deterministic answer unambiguous (margin=17)",
+        "details": {
+          "tieMarginPx": 17
+        }
+      },
+      {
+        "name": "render_correspondence",
+        "passed": true,
+        "severity": "info",
+        "message": "Rendered PNG (1024x768, sha256:ef9b2611c8...) matches scene coordinate space"
+      },
+      {
+        "name": "image_required",
+        "passed": true,
+        "severity": "info",
+        "message": "Image-swap check confirmed answer flips when scene visual state changes"
+      },
+      {
+        "name": "counterfactual_purity",
+        "passed": true,
+        "severity": "info",
+        "message": "Counterfactual change contract verified (move_across_containment_boundary)"
+      }
+    ],
+    "reasons": [],
+    "imageSwapTested": true,
+    "imageSwapPassed": true,
+    "counterfactualPurityPassed": true
+  },
+  "modelResponses": [
+    {
+      "modelId": "sim:cv-spatial-alpha",
+      "normalizedAnswer": "false",
+      "status": "correct",
+      "isCorrect": true,
+      "errorCategories": [],
+      "latencyMs": 102,
+      "rawResponse": "{\"answer\":false,\"abstained\":false}"
+    },
+    {
+      "modelId": "sim:cv-counting-beta",
+      "normalizedAnswer": "true",
+      "status": "incorrect",
+      "isCorrect": false,
+      "errorCategories": [
+        "consistency",
+        "spatial_relation"
+      ],
+      "latencyMs": 84,
+      "rawResponse": "{\"answer\":true,\"abstained\":false}"
+    },
+    {
+      "modelId": "sim:text-only-control",
+      "normalizedAnswer": "true",
+      "status": "incorrect",
+      "isCorrect": false,
+      "errorCategories": [
+        "consistency",
+        "spatial_relation"
+      ],
+      "latencyMs": 8,
+      "rawResponse": "{\"answer\":true,\"abstained\":false}"
+    }
+  ]
+}

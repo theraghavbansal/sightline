@@ -17,6 +17,8 @@
     "build": "npm --workspace apps/server run build && npm --workspace apps/web run build",
     "typecheck": "npm --workspace apps/server run typecheck && npm --workspace apps/web run typecheck",
     "test": "npm --workspace apps/server run test",
-    "seed": "npm --workspace apps/server run seed"
+    "seed": "npm --workspace apps/server run seed",
+    "demo": "npm --workspace apps/server run demo",
+    "export:samples": "npm --workspace apps/server run export:samples"
   }
 }

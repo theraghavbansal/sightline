@@ -1,0 +1,92 @@
+{
+  "runId": "run_demo_flagship_01",
+  "name": "Flagship Warehouse Crash-Test Run",
+  "createdAt": "2026-12-05T13:44:42.775Z",
+  "seed": 20261205,
+  "versions": {
+    "generator": "1.2.0",
+    "renderer": "1.2.0",
+    "solver": "1.2.0",
+    "taskSchema": "1.1.0",
+    "scoringRule": "1.1.0",
+    "promptTemplate": "v1.0-concise-json"
+  },
+  "promptTemplate": "You are being evaluated on a visual reasoning benchmark (SIGHTLINE).\nInspect the attached top-down warehouse CAD image carefully.\nReturn ONLY a single valid JSON object with exact schema: {\"answer\": <value_or_null>, \"abstained\": <boolean>}.\nExpected answer type: boolean (`true` or `false`).\nDo not include chain-of-thought, markdown fences, or extra keys.\nIf the target object is completely occluded or visual evidence is missing, set \"abstained\": true and \"answer\": null.\nQuestion: <question>",
+  "promptHash": "e7e501d821b59716f81e928d07c0f0921c155e01e09a9bb4ff2d5917fd8fc818",
+  "config": {
+    "name": "Flagship Warehouse Crash-Test Run",
+    "seed": 20261205,
+    "width": 1024,
+    "height": 768,
+    "categories": [
+      "counting",
+      "spatial",
+      "zone_relation",
+      "containment",
+      "route_reasoning",
+      "comparison",
+      "occlusion",
+      "multi_step",
+      "abstention"
+    ],
+    "tasksPerCategory": 10,
+    "counterfactualPairs": 24,
+    "difficulties": [
+      "easy",
+      "medium",
+      "hard",
+      "expert"
+    ],
+    "challengeOperators": [
+      "none",
+      "near_boundary",
+      "partial_occlusion",
+      "high_density",
+      "irrelevant_clutter"
+    ],
+    "modelIds": [
+      "sim:cv-spatial-alpha",
+      "sim:cv-counting-beta",
+      "sim:text-only-control"
+    ],
+    "temperature": 0,
+    "maxTokens": 120,
+    "imageDetail": "high",
+    "warmupCount": 2,
+    "runTextOnlyControl": true
+  },
+  "models": [
+    {
+      "modelId": "sim:cv-spatial-alpha",
+      "provider": "synthetic_simulator",
+      "exactModelIdentifier": "sim:cv-spatial-alpha",
+      "displayName": "CV-Probe Alpha (Synthetic Baseline)",
+      "isLiveApi": false,
+      "pricingKnown": false,
+      "notes": "Synthetic PNG-OCR + tight-geometry probe: accurate spatial/zone/counting, struggles on partial occlusion & abstention"
+    },
+    {
+      "modelId": "sim:cv-counting-beta",
+      "provider": "synthetic_simulator",
+      "exactModelIdentifier": "sim:cv-counting-beta",
+      "displayName": "CV-Probe Beta (Synthetic Baseline)",
+      "isLiveApi": false,
+      "pricingKnown": false,
+      "notes": "Synthetic coarse-bbox probe: strong counting, fails near-boundary counterfactuals, multi-step routes & occlusion"
+    },
+    {
+      "modelId": "sim:text-only-control",
+      "provider": "synthetic_simulator",
+      "exactModelIdentifier": "sim:text-only-control",
+      "displayName": "Blind Text-Only Baseline (Control)",
+      "isLiveApi": false,
+      "pricingKnown": false,
+      "notes": "Zero-vision text-only baseline control used to audit benchmark visual dependence"
+    }
+  ],
+  "disclosures": [
+    "Synthetic 2D CAD warehouse scenes only; does not certify real-world industrial safety.",
+    "Reference answers computed deterministically from SceneGraph & un-antialiased pixel masks.",
+    "Ground truth is strictly hidden from model adapters."
+  ]
+}

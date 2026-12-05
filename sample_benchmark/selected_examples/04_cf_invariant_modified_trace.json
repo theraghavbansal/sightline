@@ -1,0 +1,162 @@
+{
+  "exampleSlug": "04_cf_invariant_modified",
+  "taskId": "task_2ef29939fbda",
+  "sceneId": "scene_4eb394586298",
+  "imageFile": "04_cf_invariant_modified.png",
+  "imageSha256": "bdb7f178851f3a731ff20acfd3829b879fbcab1e51c55cd31a7a070c6d198af2",
+  "category": "counterfactual",
+  "difficulty": "medium",
+  "questionText": "Is any portion of Forklift A overlapping the Restricted Zone boundary? Answer true or false.",
+  "answerType": "boolean",
+  "pairId": "pair_3a86293793c0",
+  "pairRole": "invariant",
+  "sceneDiff": {
+    "operator": "recolor_floor_theme",
+    "pairType": "invariant",
+    "targetObjectId": "theme",
+    "expectedAnswerChange": false,
+    "changes": [
+      {
+        "field": "theme.id",
+        "before": "slate_cad",
+        "after": "cool_blueprint"
+      }
+    ],
+    "summary": "Irrelevant floor palette shift (slate_cad -> cool_blueprint); geometry untouched"
+  },
+  "program": {
+    "solver": "polygon_intersection",
+    "objectId": "forklift_A",
+    "zoneId": "restricted_zone_1",
+    "semantics": "any_intersection"
+  },
+  "referenceGroundTruth": {
+    "value": false,
+    "shouldAbstain": false,
+    "answerType": "boolean",
+    "solverName": "polygon_intersection",
+    "solverVersion": "1.2.0",
+    "tieDetected": false,
+    "tieMarginPx": 94.153,
+    "evidence": {
+      "objectId": "forklift_A",
+      "zoneId": "restricted_zone_1",
+      "semantics": "any_intersection",
+      "intersectionArea": 0,
+      "containmentRatio": 0,
+      "boundaryMarginPx": -94.153,
+      "boundaryTouchOnly": false,
+      "intersectionPolygon": [],
+      "objectPolygon": [
+        {
+          "x": 658.1293,
+          "y": 371.4367
+        },
+        {
+          "x": 714.153,
+          "y": 386.4482
+        },
+        {
+          "x": 705.8707,
+          "y": 417.3579
+        },
+        {
+          "x": 649.847,
+          "y": 402.3464
+        }
+      ],
+      "zonePolygon": [
+        {
+          "x": 390,
+          "y": 280
+        },
+        {
+          "x": 620,
+          "y": 280
+        },
+        {
+          "x": 620,
+          "y": 470
+        },
+        {
+          "x": 390,
+          "y": 470
+        }
+      ]
+    }
+  },
+  "validity": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "scene_consistency",
+        "passed": true,
+        "severity": "info",
+        "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
+      },
+      {
+        "name": "unambiguous",
+        "passed": true,
+        "severity": "info",
+        "message": "Deterministic answer unambiguous (margin=94.153)",
+        "details": {
+          "tieMarginPx": 94.153
+        }
+      },
+      {
+        "name": "render_correspondence",
+        "passed": true,
+        "severity": "info",
+        "message": "Rendered PNG (1024x768, sha256:bdb7f17885...) matches scene coordinate space"
+      },
+      {
+        "name": "image_required",
+        "passed": true,
+        "severity": "info",
+        "message": "Image-swap check confirmed answer flips when scene visual state changes"
+      },
+      {
+        "name": "counterfactual_purity",
+        "passed": true,
+        "severity": "info",
+        "message": "Counterfactual invariant contract verified (recolor_floor_theme)"
+      }
+    ],
+    "reasons": [],
+    "imageSwapTested": true,
+    "imageSwapPassed": true,
+    "counterfactualPurityPassed": true
+  },
+  "modelResponses": [
+    {
+      "modelId": "sim:cv-spatial-alpha",
+      "normalizedAnswer": "false",
+      "status": "correct",
+      "isCorrect": true,
+      "errorCategories": [],
+      "latencyMs": 81,
+      "rawResponse": "{\"answer\":false,\"abstained\":false}"
+    },
+    {
+      "modelId": "sim:cv-counting-beta",
+      "normalizedAnswer": "true",
+      "status": "incorrect",
+      "isCorrect": false,
+      "errorCategories": [
+        "consistency",
+        "spatial_relation"
+      ],
+      "latencyMs": 63,
+      "rawResponse": "{\"answer\":true,\"abstained\":false}"
+    },
+    {
+      "modelId": "sim:text-only-control",
+      "normalizedAnswer": "false",
+      "status": "correct",
+      "isCorrect": true,
+      "errorCategories": [],
+      "latencyMs": 8,
+      "rawResponse": "{\"answer\":false,\"abstained\":false}"
+    }
+  ]
+}
