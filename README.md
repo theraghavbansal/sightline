@@ -34,7 +34,7 @@ In flagship run `run_demo_flagship_01` (`seed = 20261205`), SIGHTLINE clones a w
 |---|---|
 | **1. Runnable Source Code** | Full-stack TypeScript monorepo ([`apps/server`](apps/server), [`apps/web`](apps/web)), [`.env.example`](.env.example), zero API keys or secrets committed |
 | **2. Sample Benchmark & Validation Evidence** | [`sample_benchmark/`](sample_benchmark/) — [`manifest.json`](sample_benchmark/manifest.json), [`tasks.jsonl`](sample_benchmark/tasks.jsonl), [`responses.jsonl`](sample_benchmark/responses.jsonl), [`validation_summary.json`](sample_benchmark/validation_summary.json), and 8 curated visual traces in [`selected_examples/`](sample_benchmark/selected_examples/) |
-| **3. Evaluation Report & Failure Traces** | [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md) + [`sample_benchmark/results.csv`](sample_benchmark/results.csv) + [`sample_benchmark/analytics_summary.json`](sample_benchmark/analytics_summary.json) |
+| **3. Evaluation Report & Failure Traces** | [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md) (Flagship baselines) + [**`sample_benchmark/live_eval_report.md`**](sample_benchmark/live_eval_report.md) (Live `qwen/qwen2.5-vl-72b-instruct` OpenRouter run) + [`results.csv`](sample_benchmark/results.csv) + [`live_results.csv`](sample_benchmark/live_results.csv) |
 | **4. End-to-End Demo (CLI & Web UI)** | [Recorded Walkthrough (Google Drive)](https://drive.google.com/drive/folders/16reNND73pcrykHWBG_2NASTNJ_8_Ogzx?usp=drive_link) • [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) — run `npm run demo` (~40s CLI proof, 53 scenes) or `npm run dev` (6-screen interactive lab, 138 flagship tasks) |
 | **5. Technical Architecture & Limitations** | [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md) — 7 engines, exact math/solvers, fairness controls, security hardening, ZIP SHA-256 verification, and limitations |
 
@@ -83,7 +83,22 @@ flowchart LR
 | **Blind Text-Only Control** (`sim:text-only-control`) | Zero-Vision Control | **43.5%** (`57/131`) | `[35.3%, 52.1%]` | **21.4%** (`3/14`) | **11.1%** (`1/9`) | `14.3%` (`1/7`) |
 
 - **Paired Statistical Significance (`n = 131` shared tasks):** Alpha outperforms Beta by **`+16.8 pp`** (2,000-resample Paired Bootstrap 95% CI `[+7.6, +26.0] pp`, `p = 0.0005`; McNemar `b=31, c=9`, `p = 0.0009`) and outperforms the Blind Text-Only Control by **`+16.8 pp`** (`p = 0.003`).
-- *Note:* Built-in synthetic baselines decode raw PNG pixel blobs without accessing scene graphs or ground truth for offline verification. Live frontier models (**Google Gemini**, **OpenAI GPT-4o**, **Anthropic Claude**, **OpenRouter**, **Ollama / vLLM**) run through the exact same blind adapter interface once keys are set.
+- *Note:* The table above covers **offline synthetic diagnostic baselines** (`sim:*`, zero GT leakage) only. Live API results below are reported strictly separately.
+
+### Live Frontier VLM Evaluation (`qwen/qwen2.5-vl-72b-instruct` via OpenRouter)
+
+- **Run ID & Model:** `run_live_vlm_eval` · `openrouter:qwen/qwen2.5-vl-72b-instruct` (`openai_compatible` adapter, `seed = 20261205`, prompt SHA-256 `e7e501d821b59716...`).
+- **Scope & API Health:** `34` tasks generated → **`33` valid scored tasks** (`1` rejected pre-scoring), **`0` API errors**, `1` invalid JSON/alias format error.
+- **Observed Live Metrics:**
+  - **Accuracy:** **66.7%** (`22/33`, 95% Wilson CI `[49.6%, 80.3%]`)
+  - **Counterfactual Sensitivity / Invariance:** **40.0%** (`2/5`) · **66.7%** (`2/3`)
+  - **Occlusion / Abstention:** **0.0%** (`0/2` on partial occlusion) · **100.0%** (`2/2` P/R abstention)
+  - **Latency:** Mean **`1784 ms`** · P95 **`2727 ms`**
+- **Concrete Observed Traces (Model vs. Deterministic GT):**
+  - *Success (`task_62fedcfaacfe`, counterfactual/hard):* GT=`true` (`polygon_containment`) → Raw=`{"answer": true, "abstained": false}` (`2117 ms`).
+  - *Failure (`task_c3a0813165b8`, multi_step/easy):* GT=`worker_1` (`multi_step_reachable_nearest`) → Raw=`{"answer": "W2", "abstained": false}` (`1511 ms`, failed `multi_step`, `route_graph`, `spatial_relation`).
+  - *Failure (`task_b4f6b3f48612`, counterfactual/medium):* Forklift A intersection test: GT=`false` (`polygon_intersection`) → Raw=`{"answer": true, "abstained": false}` (`1219 ms`, failed `consistency`, `spatial_relation`).
+- **Full Live Artifacts:** [`sample_benchmark/live_eval_report.md`](sample_benchmark/live_eval_report.md), [`live_manifest.json`](sample_benchmark/live_manifest.json), [`live_tasks.jsonl`](sample_benchmark/live_tasks.jsonl), [`live_analytics_summary.json`](sample_benchmark/live_analytics_summary.json), [`live_results.csv`](sample_benchmark/live_results.csv).
 
 ---
 

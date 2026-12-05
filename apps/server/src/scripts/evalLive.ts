@@ -64,6 +64,7 @@ const assetsDir = join(tempDir, 'assets');
 const outDir = join(repoRoot, 'sample_benchmark');
 mkdirSync(outDir, { recursive: true });
 
+let checkExitCode: number | null = null;
 try {
   const cfg = buildDefaultDemoConfig(20261205, `Live Multimodal Evaluation (${selected.map((s) => s.descriptor.displayName).join(', ')})`);
   cfg.categories = checkOnly ? ['zone_relation'] : cfg.categories;
@@ -93,10 +94,10 @@ try {
       validScored: m.validScoredCount,
       sampleRawResponse: resps[0]?.rawResponse,
       sampleStatus: resps[0]?.status,
+      latencyMs: resps[0]?.latencyMs,
     });
-    if (m.apiErrorCount > 0) process.exit(1);
-    process.exit(0);
-  }
+    checkExitCode = m.apiErrorCount > 0 ? 1 : 0;
+  } else {
   const scenes = repo.getScenesForRun(runId);
   const tasks = repo.getTasksForRun(runId);
   const responses = repo.getResponsesWithScoresForRun(runId);
@@ -110,26 +111,32 @@ try {
     'utf8',
   );
 
-  // Build standalone Markdown live evaluation report with 2+ concrete failure examples
+  // Build standalone Markdown live evaluation report with concrete successes & failures
   const m = analytics.models[0]!;
+  const formatTraceLine = (r: (typeof responses)[number]) => {
+    const t = tasks.find((tk) => tk.taskId === r.taskId);
+    const gt = t?.groundTruth.shouldAbstain ? 'ABSTAIN' : String(t?.groundTruth.value);
+    return [
+      `- **Task \`${r.taskId}\` (${t?.category}, ${t?.difficulty})**:`,
+      `  - Question: *${t?.questionText}*`,
+      `  - Ground-Truth Answer: \`${gt}\` (solver: \`${t?.groundTruth.solverName}\`)`,
+      `  - Model Raw Response: \`${scrubSecrets(r.rawResponse)}\` (normalized=\`${r.normalizedAnswer ?? 'null'}\`, status=\`${r.status}\`, latency=\`${r.latencyMs}ms\`, tags=\`${r.errorCategories.join(', ') || 'none'}\`)`,
+    ].join('\n');
+  };
+  const successes = responses
+    .filter((r) => r.isCorrect && r.status !== 'error')
+    .slice(0, 3)
+    .map(formatTraceLine);
   const failures = responses
     .filter((r) => !r.isCorrect && r.status !== 'error')
     .slice(0, 4)
-    .map((r) => {
-      const t = tasks.find((tk) => tk.taskId === r.taskId);
-      return [
-        `- **Task \`${r.taskId}\` (${t?.category}, ${t?.difficulty})**:`,
-        `  - Question: *${t?.questionText}*`,
-        `  - Reference GT: \`${t?.groundTruth.shouldAbstain ? 'ABSTAIN' : String(t?.groundTruth.value)}\` (solver: \`${t?.groundTruth.solverName}\`)`,
-        `  - Model Raw Response: \`${scrubSecrets(r.rawResponse)}\` (status=\`${r.status}\`, tags=\`${r.errorCategories.join(', ')}\`, latency=${r.latencyMs}ms)`,
-      ].join('\n');
-    });
+    .map(formatTraceLine);
 
   const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
   const reportMd = [
     `# SIGHTLINE Live Multimodal Model Evaluation Report`,
     '',
-    `- **Model Identifier:** \`${m.model.exactModelIdentifier}\` (\`${m.model.provider}\`)`,
+    `- **Model Identifier:** \`${m.model.exactModelIdentifier}\` (\`${m.model.provider}\` / OpenRouter)`,
     `- **Run ID:** \`${runId}\` (Seed: \`${manifest.seed}\`, Prompt Hash: \`${manifest.promptHash.slice(0, 16)}...\`)`,
     `- **Valid Scored Tasks:** \`${m.validScoredCount}\` (Attempted: \`${m.attemptedCount}\`, API Errors excluded from denominator: \`${m.apiErrorCount}\`, Invalid JSON/Alias: \`${m.invalidCount}\`)`,
     `- **Overall Accuracy:** **${pct(m.accuracy.proportion)}** (\`${m.accuracy.count}/${m.accuracy.total}\`), 95% Wilson CI \`[${pct(m.accuracy.lower95)}, ${pct(m.accuracy.upper95)}]\``,
@@ -145,19 +152,26 @@ try {
       ([cat, s]) => `| \`${cat}\` | ${s.count}/${s.total} | ${pct(s.proportion)} | [${pct(s.lower95)}, ${pct(s.upper95)}] |`,
     ),
     '',
+    '## Concrete Successful API Responses (Ground Truth vs. Model)',
+    ...(successes.length > 0 ? successes : ['- No correct predictions recorded in this slice.']),
+    '',
     '## Concrete Failure Examples (Observed From Live Model)',
     ...(failures.length > 0 ? failures : ['- No incorrect non-error predictions recorded in this slice.']),
     '',
     '## Disclosures',
-    '- Live API results are strictly separated from synthetic baseline runs.',
+    '- Live API results are strictly separated from synthetic baseline runs (`sim:cv-spatial-alpha`, `sim:cv-counting-beta`, `sim:text-only-control`).',
     '- API errors are excluded from the accuracy denominator and reported independently above.',
   ].join('\n');
 
   writeFileSync(join(outDir, 'live_eval_report.md'), scrubSecrets(reportMd), 'utf8');
   console.log(`\nLive evaluation complete!`);
-  console.log(`  Accuracy: ${pct(m.accuracy.proportion)} (${m.accuracy.count}/${m.accuracy.total}), CF Sens: ${pct(m.counterfactualSensitivity.proportion)}, Inv: ${pct(m.invariance.proportion)}, API Errors: ${m.apiErrorCount}`);
+  console.log(`  Accuracy: ${pct(m.accuracy.proportion)} (${m.accuracy.count}/${m.accuracy.total}), CF Sens: ${pct(m.counterfactualSensitivity.proportion)}, Inv: ${pct(m.invariance.proportion)}, Mean Latency: ${m.latencyMs.mean}ms, API Errors: ${m.apiErrorCount}`);
   console.log(`  Saved artifacts to sample_benchmark/live_eval_report.md and sample_benchmark/live_*.{json,jsonl,csv}`);
+  }
 } finally {
   db.close();
   rmSync(tempDir, { recursive: true, force: true });
+}
+if (checkExitCode !== null && checkExitCode !== 0) {
+  process.exitCode = checkExitCode;
 }

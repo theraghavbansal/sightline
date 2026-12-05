@@ -1,0 +1,2 @@
+model_id,display_name,provider,is_live_api,valid_scored_n,correct_k,accuracy,wilson_ci95_low,wilson_ci95_high,counterfactual_sensitivity,cf_pairs_n,invariance,inv_pairs_n,abstention_precision,abstention_recall,api_error_count,invalid_count,latency_mean_ms,latency_p95_ms,estimated_cost_usd
+openrouter:qwen/qwen2.5-vl-72b-instruct,OpenRouter Qwen 2.5 VL 72B,openai_compatible,true,33,22,0.6667,0.4961,0.8025,0.4,5,0.6667,3,1,1,0,1,1784,2727,N/A

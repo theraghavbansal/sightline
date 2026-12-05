@@ -7,7 +7,7 @@
 - **Prompt Template Hash (SHA-256):** `e7e501d821b59716` (prefix; full hash in [`manifest.json`](../sample_benchmark/manifest.json))
 - **Decoding Settings:** `temperature = 0`, `max_tokens = 120`, `image_detail = "high"`, identical `1024×768` PNG bytes per scene
 
-> **Important Disclosure:** All three models reported in this sample report (`sim:cv-spatial-alpha`, `sim:cv-counting-beta`, `sim:text-only-control`) are **local synthetic diagnostic baselines** that inspect raw PNG bytes (or text only) without accessing scene graphs or ground truth. They exist to provide deterministic, reproducible verification when live API keys are not configured. Live frontier VLMs (Gemini, OpenAI, Anthropic, OpenRouter, Ollama) plug into the exact same adapter interface.
+> **Synthetic vs. Live Separation Notice:** Sections 1–5 below record the deterministic offline **synthetic baseline suite** (`run_demo_flagship_01`, `131` tasks). **Section 6** and [`sample_benchmark/live_eval_report.md`](../sample_benchmark/live_eval_report.md) document a separate **live multimodal API evaluation** of **`qwen/qwen2.5-vl-72b-instruct`** via OpenRouter (`run_live_vlm_eval`, `33` tasks, `0` API errors). Simulated and live model results are never mixed into the same scorecard.
 
 ---
 
@@ -119,3 +119,24 @@ Out of 136 generated tasks, the Validation Engine **flagged and excluded 5 tasks
 1. Synthetic 2D CAD warehouse tasks do **not** certify real-world industrial safety or predict real photographic VLM accuracy.
 2. Small category slices (`n = 7–10`) carry wide 95% Wilson CIs and should not be used alone to rank models without expanding `tasksPerCategory`.
 3. Difficulty bands (`easy` → `expert`) are structural hypotheses requiring empirical calibration across live frontier VLMs.
+
+---
+
+## 6. Live Frontier VLM Evaluation (`qwen/qwen2.5-vl-72b-instruct` via OpenRouter)
+
+Full artifacts live in [`sample_benchmark/live_eval_report.md`](../sample_benchmark/live_eval_report.md), [`live_manifest.json`](../sample_benchmark/live_manifest.json), [`live_tasks.jsonl`](../sample_benchmark/live_tasks.jsonl), [`live_analytics_summary.json`](../sample_benchmark/live_analytics_summary.json), and [`live_results.csv`](../sample_benchmark/live_results.csv).
+
+- **Actual Model Identifier & Provider:** `qwen/qwen2.5-vl-72b-instruct` (`openai_compatible` adapter targeting `https://openrouter.ai/api/v1`)
+- **Run ID & Decoding:** `run_live_vlm_eval` (`seed = 20261205`, `temperature = 0`, `maxTokens = 120`, `imageDetail = "high"`, prompt hash `e7e501d821b59716...`)
+- **Tasks Evaluated:** `34` generated → **`33` valid scored tasks** (`1` rejected pre-scoring), **`0` API errors**, `1` invalid entity format output (`"A"`)
+- **Accuracy & 95% Wilson CI:** **66.7%** (`22/33`, `[49.6%, 80.3%]`)
+- **Counterfactual Sensitivity / Invariance:** **40.0%** (`2/5`) / **66.7%** (`2/3`)
+- **Latency (Mean / P95):** `1784 ms` / `2727 ms`
+- **Sample Observed Successes:**
+  - `task_798ce1589398` (`counting`, `easy`): GT=`2` (`visibility_count`) vs. Qwen=`{"answer": 2, "abstained": false}` (`correct`, `2213 ms`).
+  - `task_62fedcfaacfe` (`counterfactual`, `hard`): GT=`true` (`polygon_containment`) vs. Qwen=`{"answer": true, "abstained": false}` (`correct`, `2117 ms`).
+- **Concrete Observed Failures:**
+  - `task_c3a0813165b8` (`multi_step`, `easy`): Nearest reachable worker avoiding red X barriers → GT=`worker_1` (`multi_step_reachable_nearest`) vs. Qwen=`{"answer": "W2", "abstained": false}` (`incorrect`, `1511 ms`, tags: `multi_step, route_graph, spatial_relation`).
+  - `task_a15b45301fd2` (`counterfactual`, `medium`): Nearest visible worker to Exit 1 → GT=`worker_3` vs. Qwen=`{"answer": "A", "abstained": false}` (`invalid`, `1329 ms`, tags: `format_invalid`).
+  - `task_b4f6b3f48612` (`counterfactual`, `medium`): Forklift A vs. Restricted Zone boundary → GT=`false` (`polygon_intersection`) vs. Qwen=`{"answer": true, "abstained": false}` (`incorrect`, `1219 ms`, tags: `consistency, spatial_relation`).
+  - `task_9adfd47b3e3c` (`zone_relation`, `medium`): Forklift A intersection → GT=`false` vs. Qwen=`{"answer": true, "abstained": false}` (`incorrect`, `1297 ms`, tags: `spatial_relation, attribute`).
