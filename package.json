@@ -1,0 +1,22 @@
+{
+  "name": "sightline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SIGHTLINE — Visual Intelligence Crash-Test Lab: Deterministic Synthetic Visual Benchmark & Counterfactual Evaluation Platform",
+  "workspaces": [
+    "apps/server",
+    "apps/web"
+  ],
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@4.70.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "npm --workspace apps/server run dev",
+    "dev:web": "npm --workspace apps/web run dev",
+    "build": "npm --workspace apps/server run build && npm --workspace apps/web run build",
+    "typecheck": "npm --workspace apps/server run typecheck && npm --workspace apps/web run typecheck",
+    "test": "npm --workspace apps/server run test",
+    "seed": "npm --workspace apps/server run seed"
+  }
+}

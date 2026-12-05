@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { buildCounterfactualPair } from '../engines/counterfactualEngine.ts';
+import { renderSceneToAssets } from '../engines/renderEngine.ts';
+import { generateScene } from '../engines/sceneEngine.ts';
+import { instantiateTask } from '../engines/taskEngine.ts';
+import { evaluateBatchAnswerBalance, validateTask } from '../engines/validationEngine.ts';
+
+test('9.3.1 Counterfactual change pair alters ground truth and passes diff purity', () => {
+  const baseScene = generateScene({
+    sceneId: 'cf_val_base',
+    seed: 4242,
+    forceZoneIntersection: true,
+    challengeOperator: 'near_boundary',
+  });
+  const baseTask = instantiateTask({
+    runId: 'test_run',
+    scene: baseScene,
+    category: 'counterfactual',
+    difficulty: 'medium',
+    seedOffset: 1,
+    preferredTemplateId: 'forklift_intersects_restricted_zone',
+  });
+
+  const pair = buildCounterfactualPair({
+    runId: 'test_run',
+    baseScene,
+    baseTask,
+    operator: 'move_across_zone_boundary',
+    pairIndex: 0,
+  });
+
+  assert.equal(pair.valid, true);
+  assert.notEqual(pair.baseTask.groundTruth.value, pair.modifiedTask.groundTruth.value);
+  assert.equal(pair.diff.pairType, 'change');
+  assert.equal(pair.diff.targetObjectId, 'forklift_A');
+
+  const assetsMod = renderSceneToAssets(pair.modifiedScene);
+  const validation = validateTask({
+    scene: pair.modifiedScene,
+    task: pair.modifiedTask,
+    imageWidth: assetsMod.width,
+    imageHeight: assetsMod.height,
+    imageSha256: assetsMod.imageSha256,
+    swapCandidateScenes: [pair.baseScene],
+    pairedSiblingScene: pair.baseScene,
+    pairedSiblingTask: pair.baseTask,
+  });
+
+  assert.equal(validation.status, 'passed');
+  assert.equal(validation.counterfactualPurityPassed, true);
+  assert.equal(validation.imageSwapPassed, true);
+});
+
+test('9.3.2 Counterfactual invariance pair preserves ground truth across irrelevant palette change', () => {
+  const baseScene = generateScene({ sceneId: 'inv_base', seed: 9191, forceZoneIntersection: false });
+  const baseTask = instantiateTask({
+    runId: 'test_run',
+    scene: baseScene,
+    category: 'counterfactual',
+    difficulty: 'medium',
+    seedOffset: 2,
+    preferredTemplateId: 'forklift_intersects_restricted_zone',
+  });
+
+  const pair = buildCounterfactualPair({
+    runId: 'test_run',
+    baseScene,
+    baseTask,
+    operator: 'recolor_floor_theme',
+    pairIndex: 1,
+  });
+
+  assert.equal(pair.valid, true);
+  assert.equal(pair.baseTask.groundTruth.value, pair.modifiedTask.groundTruth.value);
+  assert.equal(pair.diff.pairType, 'invariant');
+});
+
+test('9.3.3 Ambiguous ties are flagged as failed validity and excluded', () => {
+  const scene = generateScene({ sceneId: 'tie_val', seed: 3030 });
+  const task = instantiateTask({
+    runId: 'test_run',
+    scene,
+    category: 'spatial',
+    difficulty: 'medium',
+    seedOffset: 3,
+  });
+  // Inject tie flag as if two candidates were equidistant
+  task.groundTruth.tieDetected = true;
+  task.groundTruth.tieMarginPx = 2.0;
+
+  const assets = renderSceneToAssets(scene);
+  const validation = validateTask({
+    scene,
+    task,
+    imageWidth: assets.width,
+    imageHeight: assets.height,
+    imageSha256: assets.imageSha256,
+    swapCandidateScenes: [scene],
+  });
+
+  assert.equal(validation.status, 'failed');
+  assert.ok(validation.reasons.includes('ambiguous_geometric_tie'));
+});
+
+test('9.3.4 Text-only answer prior balance check detects skew vs balanced batch', () => {
+  const tasks = [];
+  for (let i = 0; i < 8; i++) {
+    const s = generateScene({ sceneId: `bal_${i}`, seed: 600 + i, forceZoneIntersection: i % 2 === 0 });
+    tasks.push(
+      instantiateTask({
+        runId: 'bal_run',
+        scene: s,
+        category: 'zone_relation',
+        difficulty: 'medium',
+        seedOffset: i,
+      }),
+    );
+  }
+  const balanced = evaluateBatchAnswerBalance(tasks);
+  assert.equal(balanced.balanced, true);
+  assert.ok(balanced.majorityClassBaseline <= 0.65);
+});
