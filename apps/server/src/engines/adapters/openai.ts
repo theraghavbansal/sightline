@@ -41,8 +41,8 @@ export class OpenAIVisionAdapter implements ModelAdapter {
   }
 
   isConfigured(): boolean {
-    if (this.descriptor.provider === 'openai_compatible') {
-      return Boolean(serverKeyVault.getKey('openai_compatible')) || Boolean(serverKeyVault.getOpenAiCompatBaseUrl());
+    if (this.keyProviderName === 'openai_compatible') {
+      return Boolean(serverKeyVault.getKey('openai_compatible')) || Boolean(process.env.OPENAI_COMPAT_BASE_URL);
     }
     return Boolean(serverKeyVault.getKey(this.keyProviderName));
   }
@@ -104,18 +104,33 @@ export class OpenAIVisionAdapter implements ModelAdapter {
         };
         if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
 
-        const resp = await fetch(`${baseUrl}/chat/completions`, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
+        const sendChat = async (useJsonFormat: boolean) => {
+          const payload: Record<string, unknown> = {
             model: this.descriptor.exactModelIdentifier,
             temperature: input.temperature,
             max_tokens: input.maxTokens,
-            response_format: { type: 'json_object' },
             messages: [{ role: 'user', content }],
-          }),
-          signal: AbortSignal.timeout(45_000),
-        });
+          };
+          if (useJsonFormat) {
+            payload.response_format = { type: 'json_object' };
+          }
+          return fetch(`${baseUrl}/chat/completions`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(45_000),
+          });
+        };
+
+        let resp = await sendChat(true);
+        if (!resp.ok && resp.status === 400) {
+          const errText = await resp.text();
+          if (/response_format|json_object/i.test(errText)) {
+            resp = await sendChat(false);
+          } else {
+            throw new Error(`OpenAI HTTP 400: ${errText.slice(0, 240)}`);
+          }
+        }
         if (!resp.ok) {
           const errBody = await resp.text();
           throw new Error(`OpenAI HTTP ${resp.status}: ${errBody.slice(0, 240)}`);

@@ -71,7 +71,7 @@ Reference answers are computed **exclusively** from the structured `SceneGraph` 
    - `scene_consistency`: unique IDs, canvas bounds, zero unintended collisions.
    - `unambiguous`: no geometric ties (`tieMarginPx >= 10 px`).
    - `render_correspondence`: image width/height + SHA-256 match scene metadata.
-   - `image_required` (Image-Swap Check): verifies the executable program yields a different ground-truth answer on an alternate scene in the batch, proving visual evidence is necessary.
+   - `image_required` (Image-Swap Check): explicitly distinguishes `passed` (alternate scene produced a different ground-truth answer), `failed` (alternate scenes checked without finding an opposing state), and `not_tested` (`passed: false`, emitted when no compatible alternate scene exists in the batch—never marked `passed` by omission).
    - `counterfactual_purity`: verifies diff contract on paired tasks.
    - Tasks failing validation are stored with machine-readable reasons (`validity_evidence_json`) and **excluded from headline metrics**.
 
@@ -81,7 +81,10 @@ Reference answers are computed **exclusively** from the structured `SceneGraph` 
 
 - **Common Blind Adapter Contract:** `evaluate(imagePngBytes, promptText, config)` receives **zero** `sceneGraph` or `groundTruth` fields. Every model receives identical PNG bytes, identical prompt hash (`SHA-256`), `temperature = 0`, randomized per-model task order, and strict JSON output schema `{"answer": <value_or_null>, "abstained": <boolean>}`.
 - **API Errors vs. Model Mistakes:** Provider/network errors (`status = "error"`) are excluded from the accuracy denominator and reported separately (`api_failure_rate`), while unparseable or ambiguous outputs (`status = "invalid"`) are preserved and flagged (`format_invalid`).
-- **Key Security:** Provider API keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`) live solely in server memory / `.env`—never sent to browser bundles, logs, or exports. `scrubSecrets()` redacts token patterns before any export writes to disk or downloads.
+- **Key Security & Deployment Controls (`apps/server/src/security.ts`):**
+  - Provider API keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`) live solely in server memory / `.env`—never sent to browser bundles, logs, or exports. `scrubSecrets()` redacts token patterns before any export writes to disk or downloads.
+  - CORS restricts browser origins to loopback hosts (`localhost`, `127.0.0.1`, `[::1]`) or explicit `SIGHTLINE_ALLOWED_ORIGINS` entries (`isAllowedCorsOrigin`).
+  - Sensitive mutating routes (`POST /api/settings/providers`, `/api/runs/:id/evaluate`, `/api/runs/:id/replay`, `/api/demo/judge-run`) enforce sliding-window rate limiting and require `SIGHTLINE_ADMIN_TOKEN` (via `Authorization: Bearer` or `x-sightline-admin-token`) whenever bound beyond `127.0.0.1`.
 - **Statistics (`analyticsEngine.ts`):**
   - Every proportion reports `k / n` and a **95% Wilson score confidence interval**.
   - Paired model comparisons compute **2,000-resample Paired Bootstrap 95% CIs** for $\Delta \text{Acc}$ and continuity-corrected **McNemar p-values** over shared non-error tasks.

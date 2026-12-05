@@ -3,22 +3,36 @@
 This guide covers both the **1-Minute Automated CLI Demo** and the **Interactive Web Observatory Demo**, following the exact five-stage pipeline:
 `scene generation → question generation → validation → model evaluation → results & evidence`.
 
+> **Recorded Walkthrough:** **[Watch 38s Full-Prototype Video (Google Drive)](https://drive.google.com/drive/folders/16reNND73pcrykHWBG_2NASTNJ_8_Ogzx?usp=drive_link)** — covers all six live UI modules (`Overview`, `Configure`, `Scene Explorer`, `Evaluation Lab`, `Failure Inspector`, `Results`).
+
 ---
 
-## Option A: 1-Minute CLI End-to-End Demo
+## Option A: Fast CLI End-to-End Demo (~35–45s)
 
-Run a fresh, self-contained end-to-end pipeline in your terminal:
+Run a fresh, self-contained 5-stage pipeline in an isolated temporary SQLite database:
 
 ```bash
 npm run demo
 ```
 
-What this demonstrates live in ~15 seconds:
+> **CLI Demo vs. Flagship Benchmark Scope:**
+> - **CLI Quick Demo (`npm run demo`):** Generates **53 scenes & 53 tasks** (`3` tasks/category × `9` categories + `12` counterfactual pairs + `2` warm-up tasks; **50 valid scored tasks** after excluding `1` ambiguous tie) in ~35–45 seconds.
+> - **Flagship Benchmark (`run_demo_flagship_01`, auto-seeded on first server boot / `npm run seed`):** Generates **138 total tasks** (`10` tasks/category × `9` categories + `24` counterfactual pairs + `2` warm-up tasks; **131 valid scored tasks** after excluding `5` invalid tasks).
+
+What `npm run demo` demonstrates live:
 1. **[1/5 CONFIGURE]** Creates a reproducible run manifest (`seed = 20261205`, prompt SHA-256 hash).
 2. **[2/5 SCENE & TASK GENERATION]** Generates 53 top-down warehouse CAD scenes (`PNG` + `SVG` + un-antialiased pixel masks) and 53 tasks across 10 categories + 12 counterfactual pairs.
 3. **[3/5 VALIDATION & VISUAL-DEPENDENCE AUDIT]** Runs consistency, tie-margin, image-swap, and answer-balance checks, automatically rejecting and excluding ambiguous ties.
 4. **[4/5 MODEL EVALUATION]** Evaluates visual probes alongside a blind text-only control using identical PNG bytes and prompt hashes with ground truth hidden.
 5. **[5/5 RESULTS & COUNTERFACTUAL PROOF]** Prints accuracy with 95% Wilson CIs, sensitivity vs. invariance, a concrete counterfactual pair transition (`Forklift A` crossing the Restricted Zone boundary), and runs an automated **ZIP SHA-256 & solver re-verification audit**.
+
+### Live Multimodal Model Evaluation (`npm run eval:live`)
+Once you add a live key (`GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, or `ANTHROPIC_API_KEY`) to `.env`, run a standalone live VLM evaluation (60 tasks, 12 counterfactual pairs, strictly separated from synthetic baselines):
+```bash
+npm run eval:live
+# or target a specific OpenRouter model:
+npm run eval:live -- --model=openrouter:qwen/qwen2.5-vl-72b-instruct
+```
 
 To verify the full automated test suite (generator determinism, solvers, validity, and 20+ scene E2E test):
 ```bash

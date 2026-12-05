@@ -226,9 +226,9 @@
         "upper95": 0.5131
       },
       "latencyMs": {
-        "mean": 105,
-        "p50": 66,
-        "p95": 102
+        "mean": 85,
+        "p50": 55,
+        "p95": 94
       },
       "estimatedCostUsd": null,
       "failureCategoryCounts": {
@@ -462,9 +462,9 @@
         "upper95": 0.3543
       },
       "latencyMs": {
-        "mean": 64,
-        "p50": 61,
-        "p95": 87
+        "mean": 51,
+        "p50": 49,
+        "p95": 66
       },
       "estimatedCostUsd": null,
       "failureCategoryCounts": {

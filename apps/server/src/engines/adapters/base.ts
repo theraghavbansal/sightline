@@ -128,11 +128,12 @@ export async function withBoundedRetry<T>(
     } catch (err) {
       lastError = err;
       const msg = err instanceof Error ? err.message : String(err);
-      const retryable = /\b(429|500|502|503|504|timeout|ECONNRESET|ETIMEDOUT)\b/i.test(msg);
+      const isRateLimit = /\b429\b|rate.?limit|quota/i.test(msg);
+      const retryable = isRateLimit || /\b(500|502|503|504|timeout|ECONNRESET|ETIMEDOUT)\b/i.test(msg);
       if (!retryable || attempt === maxAttempts) {
         throw err;
       }
-      const backoffMs = 450 * Math.pow(2, attempt - 1);
+      const backoffMs = isRateLimit ? 4000 * attempt : 600 * Math.pow(2, attempt - 1);
       await new Promise((resolve) => setTimeout(resolve, backoffMs));
     }
   }

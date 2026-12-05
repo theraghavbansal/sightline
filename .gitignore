@@ -1,11 +1,30 @@
+# Dependencies & build outputs
 node_modules/
 dist/
 apps/*/dist/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Local SQLite database & generated scene assets
 apps/server/data/
-.env
-.env.local
 *.db
 *.db-wal
 *.db-shm
-*.tsbuildinfo
+
+# Environment files & secrets (keep .env.example tracked)
+.env
+.env.local
+.env.*
+!.env.example
+
+# Generated video render & HyperFrames studio workspace (hosted via Google Drive)
+brag-output/
+.hyperframes/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
 .DS_Store
+Thumbs.db
+Desktop.ini

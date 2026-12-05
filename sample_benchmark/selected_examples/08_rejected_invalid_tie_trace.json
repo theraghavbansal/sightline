@@ -89,12 +89,14 @@
     "checks": [
       {
         "name": "scene_consistency",
+        "status": "passed",
         "passed": true,
         "severity": "info",
         "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
       },
       {
         "name": "unambiguous",
+        "status": "failed",
         "passed": false,
         "severity": "error",
         "message": "Ambiguous geometric tie detected (margin=7.84px)",
@@ -104,12 +106,14 @@
       },
       {
         "name": "render_correspondence",
+        "status": "passed",
         "passed": true,
         "severity": "info",
         "message": "Rendered PNG (1024x768, sha256:373d914e70...) matches scene coordinate space"
       },
       {
         "name": "image_required",
+        "status": "passed",
         "passed": true,
         "severity": "info",
         "message": "Image-swap check confirmed answer flips when scene visual state changes"

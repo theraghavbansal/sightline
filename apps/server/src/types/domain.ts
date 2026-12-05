@@ -263,6 +263,7 @@ export interface GroundTruthResult {
 
 export interface ValidityCheckItem {
   name: string;
+  status: 'passed' | 'failed' | 'not_tested';
   passed: boolean;
   severity: 'info' | 'warning' | 'error';
   message: string;

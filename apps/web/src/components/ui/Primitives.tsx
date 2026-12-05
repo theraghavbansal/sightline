@@ -21,6 +21,7 @@ export function StatusBadge({
     abstained: 'bg-violet-500/15 text-violet-300 border-violet-500/35',
     invalid: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
     warning: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+    not_tested: 'bg-slate-700/60 text-amber-200 border-amber-500/30',
     running: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35 animate-pulse',
     synthetic: 'bg-slate-700/60 text-slate-300 border-slate-600/80',
     change: 'bg-amber-500/15 text-amber-300 border-amber-500/35',

@@ -13,6 +13,7 @@ import {
 import { registerRunRoutes } from './routes/runs.ts';
 import { registerSettingsAndAuditRoutes } from './routes/settings.ts';
 import { registerTaskRoutes } from './routes/tasks.ts';
+import { isAllowedCorsOrigin } from './security.ts';
 
 export async function createSightlineApp(options?: {
   dbPath?: string;
@@ -28,7 +29,12 @@ export async function createSightlineApp(options?: {
   const repo = new SightlineRepository(db);
 
   const app = Fastify({ logger: false });
-  await app.register(cors, { origin: true });
+  await app.register(cors, {
+    origin: (origin, cb) => {
+      if (isAllowedCorsOrigin(origin)) cb(null, true);
+      else cb(new Error('Origin not allowed by SIGHTLINE CORS policy'), false);
+    },
+  });
   await app.register(multipart, { limits: { fileSize: 50 * 1024 * 1024 } });
 
   await app.register(fastifyStatic, {

@@ -60,6 +60,7 @@ export function validateTask(ctx: TaskValidationContext): ValidityReport {
   const sceneConsistent = !hasDuplicateIds && outOfBounds.length === 0 && !unintendedCollision;
   checks.push({
     name: 'scene_consistency',
+    status: sceneConsistent ? 'passed' : 'failed',
     passed: sceneConsistent,
     severity: sceneConsistent ? 'info' : 'error',
     message: sceneConsistent
@@ -72,6 +73,7 @@ export function validateTask(ctx: TaskValidationContext): ValidityReport {
   const unambiguous = !ctx.task.groundTruth.tieDetected;
   checks.push({
     name: 'unambiguous',
+    status: unambiguous ? 'passed' : 'failed',
     passed: unambiguous,
     severity: unambiguous ? 'info' : 'error',
     message: unambiguous
@@ -88,6 +90,7 @@ export function validateTask(ctx: TaskValidationContext): ValidityReport {
     ctx.imageSha256.length === 64;
   checks.push({
     name: 'render_correspondence',
+    status: renderMatch ? 'passed' : 'failed',
     passed: renderMatch,
     severity: renderMatch ? 'info' : 'error',
     message: renderMatch
@@ -105,9 +108,9 @@ export function validateTask(ctx: TaskValidationContext): ValidityReport {
   } else {
     for (const altScene of ctx.swapCandidateScenes) {
       if (altScene.sceneId === ctx.scene.sceneId) continue;
-      imageSwapTested = true;
       try {
         const altGt = solveProgram(altScene, ctx.task.program);
+        imageSwapTested = true;
         if (altGt.value !== ctx.task.groundTruth.value) {
           imageSwapPassed = true;
           break;
@@ -118,13 +121,22 @@ export function validateTask(ctx: TaskValidationContext): ValidityReport {
     }
   }
 
+  const imageCheckStatus = !imageSwapTested
+    ? 'not_tested'
+    : imageSwapPassed
+      ? 'passed'
+      : 'failed';
   checks.push({
     name: 'image_required',
-    passed: imageSwapPassed || !imageSwapTested,
-    severity: imageSwapPassed ? 'info' : 'warning',
-    message: imageSwapPassed
-      ? 'Image-swap check confirmed answer flips when scene visual state changes'
-      : 'No opposing swap scene found in batch (flagged warning, verify balanced priors)',
+    status: imageCheckStatus,
+    passed: imageSwapTested && imageSwapPassed,
+    severity: imageCheckStatus === 'passed' ? 'info' : 'warning',
+    message:
+      imageCheckStatus === 'passed'
+        ? 'Image-swap check confirmed answer flips when scene visual state changes'
+        : imageCheckStatus === 'not_tested'
+          ? 'Image-swap check not tested (no compatible alternate scene in batch)'
+          : 'No opposing swap scene found in batch (flagged warning, verify balanced priors)',
   });
 
   // 5. Counterfactual diff purity (when paired)
@@ -142,6 +154,7 @@ export function validateTask(ctx: TaskValidationContext): ValidityReport {
 
     checks.push({
       name: 'counterfactual_purity',
+      status: counterfactualPurityPassed ? 'passed' : 'failed',
       passed: counterfactualPurityPassed,
       severity: counterfactualPurityPassed ? 'info' : 'error',
       message: counterfactualPurityPassed

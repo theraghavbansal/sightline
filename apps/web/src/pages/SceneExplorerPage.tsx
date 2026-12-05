@@ -255,7 +255,18 @@ export function SceneExplorerPage({ activeRunId }: { activeRunId: string }) {
                         <span className="font-mono text-[11px] font-semibold text-slate-200">
                           {c.name}
                         </span>
-                        <StatusBadge status={c.passed ? 'passed' : c.severity === 'error' ? 'failed' : 'warning'} size="xs" />
+                        <StatusBadge
+                          status={
+                            c.status === 'not_tested'
+                              ? 'not_tested'
+                              : c.passed
+                                ? 'passed'
+                                : c.severity === 'error'
+                                  ? 'failed'
+                                  : 'warning'
+                          }
+                          size="xs"
+                        />
                       </div>
                       <p className="mt-1 text-[11px] text-slate-400">{c.message}</p>
                     </div>

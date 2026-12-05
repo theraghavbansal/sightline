@@ -87,8 +87,14 @@ export class GeminiVisionAdapter implements ModelAdapter {
             contents: [{ role: 'user', parts }],
             generationConfig: {
               temperature: input.temperature,
-              maxOutputTokens: input.maxTokens,
+              maxOutputTokens:
+                this.descriptor.exactModelIdentifier.includes('2.5-pro')
+                  ? Math.max(input.maxTokens, 512)
+                  : input.maxTokens,
               responseMimeType: 'application/json',
+              ...(this.descriptor.exactModelIdentifier.includes('2.5-flash')
+                ? { thinkingConfig: { thinkingBudget: 0 } }
+                : {}),
             },
           }),
           signal: AbortSignal.timeout(45_000),

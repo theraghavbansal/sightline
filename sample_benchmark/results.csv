@@ -1,4 +1,4 @@
 model_id,display_name,provider,is_live_api,valid_scored_n,correct_k,accuracy,wilson_ci95_low,wilson_ci95_high,counterfactual_sensitivity,cf_pairs_n,invariance,inv_pairs_n,abstention_precision,abstention_recall,api_error_count,invalid_count,latency_mean_ms,latency_p95_ms,estimated_cost_usd
-sim:cv-spatial-alpha,CV-Probe Alpha (Synthetic Baseline),synthetic_simulator,false,131,79,0.6031,0.5175,0.6828,0.4286,14,0.6667,9,1,0.1429,0,14,105,102,N/A
-sim:cv-counting-beta,CV-Probe Beta (Synthetic Baseline),synthetic_simulator,false,131,57,0.4351,0.3533,0.5207,0.1429,14,0.4444,9,0,0,0,17,64,87,N/A
+sim:cv-spatial-alpha,CV-Probe Alpha (Synthetic Baseline),synthetic_simulator,false,131,79,0.6031,0.5175,0.6828,0.4286,14,0.6667,9,1,0.1429,0,14,85,94,N/A
+sim:cv-counting-beta,CV-Probe Beta (Synthetic Baseline),synthetic_simulator,false,131,57,0.4351,0.3533,0.5207,0.1429,14,0.4444,9,0,0,0,17,51,66,N/A
 sim:text-only-control,Blind Text-Only Baseline (Control),synthetic_simulator,false,131,57,0.4351,0.3533,0.5207,0.2143,14,0.1111,9,1,0.1429,0,3,8,8,N/A

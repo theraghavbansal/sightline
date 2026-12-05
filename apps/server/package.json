@@ -11,7 +11,8 @@
     "test": "node --test src/tests/*.test.ts",
     "seed": "node src/scripts/seedDemo.ts",
     "demo": "node src/scripts/demoPipeline.ts",
-    "export:samples": "node src/scripts/generateSubmissionPack.ts"
+    "export:samples": "node src/scripts/generateSubmissionPack.ts",
+    "eval:live": "node src/scripts/evalLive.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.0",

@@ -26,6 +26,10 @@ import { generateScene } from '../engines/sceneEngine.ts';
 import { renderSceneSvg } from '../engines/renderEngine.ts';
 import { instantiateTask } from '../engines/taskEngine.ts';
 import { buildCounterfactualPair } from '../engines/counterfactualEngine.ts';
+import {
+  createSlidingWindowRateLimiter,
+  requireProtectedMutationGuard,
+} from '../security.ts';
 import type {
   BenchmarkConfig,
   ChallengeOperator,
@@ -93,6 +97,7 @@ export function registerRunRoutes(
   repo: SightlineRepository,
   assetsDir: string,
 ): void {
+  const evalRateLimit = createSlidingWindowRateLimiter(30);
   // List all runs
   app.get('/api/runs', async () => {
     return { runs: repo.listRuns() };
@@ -138,6 +143,7 @@ export function registerRunRoutes(
   // POST /api/runs/:id/evaluate — Launch asynchronous (or awaited) model evaluation
   app.post<{ Params: { id: string }; Querystring: { sync?: string } }>(
     '/api/runs/:id/evaluate',
+    { preHandler: [requireProtectedMutationGuard, evalRateLimit] },
     async (req, reply) => {
       const run = repo.getRun(req.params.id);
       if (!run) return reply.code(404).send({ error: 'Run not found' });
@@ -360,6 +366,7 @@ export function registerRunRoutes(
   // POST /api/runs/:id/replay — Deterministic replay from manifest (Section 5.14)
   app.post<{ Params: { id: string }; Body: { evaluateNow?: boolean } }>(
     '/api/runs/:id/replay',
+    { preHandler: [requireProtectedMutationGuard, evalRateLimit] },
     async (req, reply) => {
       const original = repo.getRun(req.params.id);
       if (!original) return reply.code(404).send({ error: 'Original run not found' });
@@ -421,6 +428,7 @@ export function registerRunRoutes(
   // POST /api/demo/judge-run — Instant 1-Click Live Hackathon Demo Run (Section 15 narrative)
   app.post<{ Body: { seed?: number; modelIds?: string[] } }>(
     '/api/demo/judge-run',
+    { preHandler: [requireProtectedMutationGuard, evalRateLimit] },
     async (req) => {
       const seed = req.body?.seed ?? Math.floor(Date.now() % 1_000_000) + 1000;
       const cfg = buildDefaultDemoConfig(seed, `Live Judge Demo Run #${seed}`);

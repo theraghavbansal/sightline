@@ -180,7 +180,13 @@ export interface GroundTruthResult {
 
 export interface ValidityReport {
   status: 'passed' | 'warning' | 'failed';
-  checks: Array<{ name: string; passed: boolean; severity: string; message: string }>;
+  checks: Array<{
+    name: string;
+    status?: 'passed' | 'failed' | 'not_tested';
+    passed: boolean;
+    severity: string;
+    message: string;
+  }>;
   reasons: string[];
   imageSwapTested: boolean;
   imageSwapPassed: boolean;

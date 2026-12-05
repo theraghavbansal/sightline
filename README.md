@@ -3,7 +3,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-24%20(native%20SQLite)-339933?logo=node.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-19%20%2B%20Vite%207-61DAFB?logo=react&logoColor=black)
-![Tests](https://img.shields.io/badge/Tests-12%2F12%20Passing-10B981)
+![Tests](https://img.shields.io/badge/Tests-13%2F13%20Passing-10B981)
 ![Ground Truth](https://img.shields.io/badge/Ground%20Truth-100%25%20Deterministic-22D3EE)
 
 > **Core promise:** Generate controlled visual challenges, verify answers from structured ground truth, test multimodal AI models on identical inputs, and expose *exactly* where their visual understanding breaks.
@@ -35,8 +35,10 @@ In flagship run `run_demo_flagship_01` (`seed = 20261205`), SIGHTLINE clones a w
 | **1. Runnable Source Code** | Full-stack TypeScript monorepo ([`apps/server`](apps/server), [`apps/web`](apps/web)), [`.env.example`](.env.example), zero API keys or secrets committed |
 | **2. Sample Benchmark & Validation Evidence** | [`sample_benchmark/`](sample_benchmark/) — [`manifest.json`](sample_benchmark/manifest.json), [`tasks.jsonl`](sample_benchmark/tasks.jsonl), [`responses.jsonl`](sample_benchmark/responses.jsonl), [`validation_summary.json`](sample_benchmark/validation_summary.json), and 8 curated visual traces in [`selected_examples/`](sample_benchmark/selected_examples/) |
 | **3. Evaluation Report & Failure Traces** | [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md) + [`sample_benchmark/results.csv`](sample_benchmark/results.csv) + [`sample_benchmark/analytics_summary.json`](sample_benchmark/analytics_summary.json) |
-| **4. End-to-End Demo (CLI & Web UI)** | [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) — run `npm run demo` (15s CLI proof) or `npm run dev` (6-screen interactive lab) |
-| **5. Technical Architecture & Limitations** | [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md) — 7 engines, exact math/solvers, fairness controls, ZIP SHA-256 verification, and limitations |
+| **4. End-to-End Demo (CLI & Web UI)** | [Recorded Walkthrough (Google Drive)](https://drive.google.com/drive/folders/16reNND73pcrykHWBG_2NASTNJ_8_Ogzx?usp=drive_link) • [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) — run `npm run demo` (~40s CLI proof, 53 scenes) or `npm run dev` (6-screen interactive lab, 138 flagship tasks) |
+| **5. Technical Architecture & Limitations** | [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md) — 7 engines, exact math/solvers, fairness controls, security hardening, ZIP SHA-256 verification, and limitations |
+
+> **Demo Walkthrough Recording:** **[Watch 38s Full-Prototype Walkthrough (Google Drive)](https://drive.google.com/drive/folders/16reNND73pcrykHWBG_2NASTNJ_8_Ogzx?usp=drive_link)** — end-to-end tour covering Overview, Configure Studio, Scene Explorer, Evaluation Lab, Counterfactual Wiper Inspector, and Results Observatory (also see [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md)).
 
 ---
 
@@ -114,25 +116,32 @@ Copy `.env.example` to `.env` for live providers (`GEMINI_API_KEY`, `OPENAI_API_
 
 ### 3. Run the Demo or Full App
 ```bash
-# Option 1: 15-second 5-stage CLI end-to-end demo + ZIP SHA-256 verification
+# Option 1: ~40-second 5-stage CLI demo (53 scenes/tasks, 12 counterfactual pairs, 50 valid scored + ZIP SHA-256 verification)
 npm run demo
 
-# Option 2: Interactive full-stack development mode (API :3001 + Vite UI :5173)
+# Option 2: Live external VLM evaluation (60 tasks; requires GEMINI_API_KEY, OPENROUTER_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY in .env)
+npm run eval:live
+
+# Option 3: Interactive full-stack development mode (API :3001 + Vite UI :5173; auto-seeds 138 flagship tasks / 131 valid)
 npm run dev
 
-# Option 3: Production single-server mode (http://127.0.0.1:3001)
+# Option 4: Production single-server mode (http://127.0.0.1:3001)
 npm run build
 npm --workspace apps/server run start
 ```
-*First server startup automatically runs the full deterministic pipeline to seed `run_demo_flagship_01` into local SQLite (`apps/server/data/sightline.db`).*
+*First server startup automatically runs the full deterministic pipeline to seed `run_demo_flagship_01` (138 total tasks → 131 valid scored) into local SQLite (`apps/server/data/sightline.db`).*
 
 ### 4. Verification, Tests & Sample Regeneration
 ```bash
 npm run typecheck       # Strict TypeScript checks across apps/server and apps/web
-npm test                # 12 automated tests (generator, solvers, validity, full E2E ZIP audit)
+npm test                # 13 automated tests (generator, solvers, validity, security guards, full E2E ZIP audit)
 npm run build           # Server typecheck + Vite production bundle
 npm run export:samples  # Regenerate sample_benchmark/ directly from SQLite
 ```
+
+### 5. Security & Public Deployment Notes
+- Default host is `HOST=127.0.0.1` with CORS restricted to loopback origins (`SIGHTLINE_ALLOWED_ORIGINS` overrides).
+- If exposing SIGHTLINE beyond localhost, set `SIGHTLINE_ADMIN_TOKEN` in `.env` and run behind HTTPS reverse-proxy auth; unauthenticated provider-vault updates and evaluation mutations are automatically rejected on non-loopback hosts.
 
 ---
 

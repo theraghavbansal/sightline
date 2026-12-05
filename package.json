@@ -19,6 +19,7 @@
     "test": "npm --workspace apps/server run test",
     "seed": "npm --workspace apps/server run seed",
     "demo": "npm --workspace apps/server run demo",
-    "export:samples": "npm --workspace apps/server run export:samples"
+    "export:samples": "npm --workspace apps/server run export:samples",
+    "eval:live": "node apps/server/src/scripts/evalLive.ts"
   }
 }

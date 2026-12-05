@@ -10,6 +10,10 @@ import {
 } from '../engines/geometry.ts';
 import { solveProgram } from '../engines/groundTruthEngine.ts';
 import { generateScene } from '../engines/sceneEngine.ts';
+import {
+  createSlidingWindowRateLimiter,
+  requireProtectedMutationGuard,
+} from '../security.ts';
 
 export function registerSettingsAndAuditRoutes(app: FastifyInstance): void {
   // List all available model adapters and whether server-side credentials are configured
@@ -25,7 +29,11 @@ export function registerSettingsAndAuditRoutes(app: FastifyInstance): void {
   });
 
   // Securely set server-side API keys in runtime memory vault (never echoed back!)
-  app.post('/api/settings/providers', async (req) => {
+  const providerRateLimit = createSlidingWindowRateLimiter(20);
+  app.post(
+    '/api/settings/providers',
+    { preHandler: [requireProtectedMutationGuard, providerRateLimit] },
+    async (req) => {
     const body = (req.body ?? {}) as {
       geminiApiKey?: string;
       openaiApiKey?: string;

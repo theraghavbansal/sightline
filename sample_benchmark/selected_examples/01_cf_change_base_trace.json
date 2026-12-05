@@ -88,12 +88,14 @@
     "checks": [
       {
         "name": "scene_consistency",
+        "status": "passed",
         "passed": true,
         "severity": "info",
         "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
       },
       {
         "name": "unambiguous",
+        "status": "passed",
         "passed": true,
         "severity": "info",
         "message": "Deterministic answer unambiguous (margin=6)",
@@ -103,18 +105,21 @@
       },
       {
         "name": "render_correspondence",
+        "status": "passed",
         "passed": true,
         "severity": "info",
         "message": "Rendered PNG (1024x768, sha256:2aeba48079...) matches scene coordinate space"
       },
       {
         "name": "image_required",
+        "status": "passed",
         "passed": true,
         "severity": "info",
         "message": "Image-swap check confirmed answer flips when scene visual state changes"
       },
       {
         "name": "counterfactual_purity",
+        "status": "passed",
         "passed": true,
         "severity": "info",
         "message": "Counterfactual change contract verified (move_across_containment_boundary)"
@@ -132,7 +137,7 @@
       "status": "correct",
       "isCorrect": true,
       "errorCategories": [],
-      "latencyMs": 80,
+      "latencyMs": 62,
       "rawResponse": "{\"answer\":true,\"abstained\":false}"
     },
     {
@@ -141,7 +146,7 @@
       "status": "correct",
       "isCorrect": true,
       "errorCategories": [],
-      "latencyMs": 65,
+      "latencyMs": 71,
       "rawResponse": "{\"answer\":true,\"abstained\":false}"
     },
     {

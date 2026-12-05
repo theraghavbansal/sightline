@@ -5,6 +5,16 @@ import { renderSceneToAssets } from '../engines/renderEngine.ts';
 import { generateScene } from '../engines/sceneEngine.ts';
 import { instantiateTask } from '../engines/taskEngine.ts';
 import { evaluateBatchAnswerBalance, validateTask } from '../engines/validationEngine.ts';
+import { isAllowedCorsOrigin, isLoopbackAddress } from '../security.ts';
+
+test('9.3.5 Security helpers: strict loopback & CORS allowlist enforce origin isolation', () => {
+  assert.equal(isLoopbackAddress('127.0.0.1'), true);
+  assert.equal(isLoopbackAddress('::1'), true);
+  assert.equal(isLoopbackAddress('0.0.0.0'), false);
+  assert.equal(isAllowedCorsOrigin('http://localhost:5173'), true);
+  assert.equal(isAllowedCorsOrigin('http://127.0.0.1:3001'), true);
+  assert.equal(isAllowedCorsOrigin('https://evil-attacker.example.com'), false);
+});
 
 test('9.3.1 Counterfactual change pair alters ground truth and passes diff purity', () => {
   const baseScene = generateScene({
@@ -101,6 +111,10 @@ test('9.3.3 Ambiguous ties are flagged as failed validity and excluded', () => {
 
   assert.equal(validation.status, 'failed');
   assert.ok(validation.reasons.includes('ambiguous_geometric_tie'));
+  const imgCheck = validation.checks.find((c) => c.name === 'image_required');
+  assert.ok(imgCheck);
+  assert.equal(imgCheck.status, 'not_tested');
+  assert.equal(imgCheck.passed, false);
 });
 
 test('9.3.4 Text-only answer prior balance check detects skew vs balanced batch', () => {

@@ -35,6 +35,22 @@ export function getRegisteredAdapters(): ModelAdapter[] {
       keyProviderName: 'openrouter',
     }),
     new OpenAIVisionAdapter({
+      modelId: 'openrouter:qwen/qwen2.5-vl-32b-instruct:free',
+      provider: 'openai_compatible',
+      exactModelIdentifier: 'qwen/qwen2.5-vl-32b-instruct:free',
+      displayName: 'OpenRouter Qwen 2.5 VL 32B (Free)',
+      baseUrl: 'https://openrouter.ai/api/v1',
+      keyProviderName: 'openrouter',
+    }),
+    new OpenAIVisionAdapter({
+      modelId: 'openrouter:google/gemini-2.0-flash-001',
+      provider: 'openai_compatible',
+      exactModelIdentifier: 'google/gemini-2.0-flash-001',
+      displayName: 'OpenRouter Gemini 2.0 Flash',
+      baseUrl: 'https://openrouter.ai/api/v1',
+      keyProviderName: 'openrouter',
+    }),
+    new OpenAIVisionAdapter({
       modelId: 'openai_compatible:llava',
       provider: 'openai_compatible',
       exactModelIdentifier: 'llava',

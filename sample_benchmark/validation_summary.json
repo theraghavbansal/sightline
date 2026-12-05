@@ -48,12 +48,14 @@
       "checks": [
         {
           "name": "scene_consistency",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Unique object IDs, valid canvas bounds, and zero unintended collisions"
         },
         {
           "name": "unambiguous",
+          "status": "failed",
           "passed": false,
           "severity": "error",
           "message": "Ambiguous geometric tie detected (margin=7.84px)",
@@ -63,12 +65,14 @@
         },
         {
           "name": "render_correspondence",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Rendered PNG (1024x768, sha256:373d914e70...) matches scene coordinate space"
         },
         {
           "name": "image_required",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Image-swap check confirmed answer flips when scene visual state changes"
@@ -87,12 +91,14 @@
       "checks": [
         {
           "name": "scene_consistency",
+          "status": "failed",
           "passed": false,
           "severity": "error",
           "message": "Scene integrity failed (dups=false, oob=0, collision=true)"
         },
         {
           "name": "unambiguous",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Deterministic answer unambiguous (margin=N/A)",
@@ -100,12 +106,14 @@
         },
         {
           "name": "render_correspondence",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Rendered PNG (1024x768, sha256:5a639ffd02...) matches scene coordinate space"
         },
         {
           "name": "image_required",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Image-swap check confirmed answer flips when scene visual state changes"
@@ -124,12 +132,14 @@
       "checks": [
         {
           "name": "scene_consistency",
+          "status": "failed",
           "passed": false,
           "severity": "error",
           "message": "Scene integrity failed (dups=false, oob=0, collision=true)"
         },
         {
           "name": "unambiguous",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Deterministic answer unambiguous (margin=N/A)",
@@ -137,12 +147,14 @@
         },
         {
           "name": "render_correspondence",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Rendered PNG (1024x768, sha256:dadbd7479c...) matches scene coordinate space"
         },
         {
           "name": "image_required",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Image-swap check confirmed answer flips when scene visual state changes"
@@ -161,12 +173,14 @@
       "checks": [
         {
           "name": "scene_consistency",
+          "status": "failed",
           "passed": false,
           "severity": "error",
           "message": "Scene integrity failed (dups=false, oob=0, collision=true)"
         },
         {
           "name": "unambiguous",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Deterministic answer unambiguous (margin=N/A)",
@@ -174,12 +188,14 @@
         },
         {
           "name": "render_correspondence",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Rendered PNG (1024x768, sha256:cb6e854335...) matches scene coordinate space"
         },
         {
           "name": "image_required",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Image-swap check confirmed answer flips when scene visual state changes"
@@ -198,12 +214,14 @@
       "checks": [
         {
           "name": "scene_consistency",
+          "status": "failed",
           "passed": false,
           "severity": "error",
           "message": "Scene integrity failed (dups=false, oob=0, collision=true)"
         },
         {
           "name": "unambiguous",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Deterministic answer unambiguous (margin=N/A)",
@@ -211,12 +229,14 @@
         },
         {
           "name": "render_correspondence",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Rendered PNG (1024x768, sha256:06af14c421...) matches scene coordinate space"
         },
         {
           "name": "image_required",
+          "status": "passed",
           "passed": true,
           "severity": "info",
           "message": "Image-swap check confirmed answer flips when scene visual state changes"
