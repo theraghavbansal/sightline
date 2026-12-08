@@ -6,6 +6,7 @@ import test from 'node:test';
 import { createSightlineApp } from '../index.ts';
 import { buildFairEvaluationPromptTemplate } from '../engines/adapters/base.ts';
 import { buildDefaultDemoConfig, createBenchmarkRun } from '../engines/evaluationEngine.ts';
+import { isAllowedCorsOrigin } from '../security.ts';
 import { openSightlineDb } from '../db/schema.ts';
 import { SightlineRepository } from '../db/repository.ts';
 
@@ -151,6 +152,108 @@ test('Deployment security: SIGHTLINE_ADMIN_TOKEN enforces bearer/header auth on 
       headers: authHeaders,
     });
     assert.equal(ctlRes.statusCode, 200);
+  } finally {
+    await app.close();
+    db.close();
+    rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    if (prevHost === undefined) delete process.env.HOST;
+    else process.env.HOST = prevHost;
+    if (prevToken === undefined) delete process.env.SIGHTLINE_ADMIN_TOKEN;
+    else process.env.SIGHTLINE_ADMIN_TOKEN = prevToken;
+  }
+});
+
+test('Deployment browser auth: cookie login session, same-origin CORS, and logout lifecycle', async () => {
+  assert.equal(isAllowedCorsOrigin('https://sightline.onrender.com', 'sightline.onrender.com'), true);
+  assert.equal(isAllowedCorsOrigin('https://evil.example.com', 'sightline.onrender.com'), false);
+
+  const tmpDir = mkdtempSync(join(tmpdir(), 'sightline-sec-cookie-'));
+  const prevHost = process.env.HOST;
+  const prevToken = process.env.SIGHTLINE_ADMIN_TOKEN;
+  process.env.HOST = '0.0.0.0';
+  process.env.SIGHTLINE_ADMIN_TOKEN = 'deploy-demo-secret-123';
+
+  const { app, db } = await createSightlineApp({
+    dbPath: join(tmpDir, 'sec-cookie.db'),
+    assetsDir: join(tmpDir, 'assets'),
+    seedDemoOnEmpty: false,
+  });
+
+  try {
+    const initialStatus = await app.inject({ method: 'GET', url: '/api/auth/status' });
+    assert.equal(initialStatus.statusCode, 200);
+    assert.deepEqual(initialStatus.json(), {
+      authRequired: true,
+      authenticated: false,
+      misconfiguredPublicHost: false,
+    });
+
+    const badLogin = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { token: 'wrong-secret' },
+    });
+    assert.equal(badLogin.statusCode, 401);
+
+    const loginRes = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      headers: {
+        host: 'sightline.onrender.com',
+        origin: 'https://sightline.onrender.com',
+        'x-forwarded-proto': 'https',
+      },
+      payload: { token: 'deploy-demo-secret-123' },
+    });
+    assert.equal(loginRes.statusCode, 200);
+    const setCookieHeader = loginRes.headers['set-cookie'];
+    const rawCookie = Array.isArray(setCookieHeader) ? setCookieHeader[0] : setCookieHeader;
+    assert.ok(rawCookie && rawCookie.includes('sightline_admin_session='));
+    assert.ok(rawCookie.includes('HttpOnly'));
+    assert.ok(rawCookie.includes('Secure'));
+    assert.ok(!rawCookie.includes('deploy-demo-secret-123'), 'Session cookie must not expose raw token');
+
+    const cookiePair = rawCookie.split(';')[0]!;
+
+    const authedStatus = await app.inject({
+      method: 'GET',
+      url: '/api/auth/status',
+      headers: { cookie: cookiePair },
+    });
+    assert.equal(authedStatus.statusCode, 200);
+    assert.deepEqual(authedStatus.json(), {
+      authRequired: true,
+      authenticated: true,
+      misconfiguredPublicHost: false,
+    });
+
+    const runsWithCookie = await app.inject({
+      method: 'GET',
+      url: '/api/runs',
+      headers: { cookie: cookiePair },
+    });
+    assert.equal(runsWithCookie.statusCode, 200);
+
+    const evilCors = await app.inject({
+      method: 'POST',
+      url: '/api/runs',
+      headers: {
+        host: 'sightline.onrender.com',
+        origin: 'https://evil-attacker.example.com',
+        cookie: cookiePair,
+      },
+      payload: {},
+    });
+    assert.equal(evilCors.statusCode, 500);
+
+    const logoutRes = await app.inject({
+      method: 'POST',
+      url: '/api/auth/logout',
+      headers: { cookie: cookiePair },
+    });
+    assert.equal(logoutRes.statusCode, 200);
+    const clearedCookie = String(logoutRes.headers['set-cookie']);
+    assert.ok(clearedCookie.includes('Max-Age=0'));
   } finally {
     await app.close();
     db.close();

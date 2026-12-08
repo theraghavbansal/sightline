@@ -1,0 +1,12 @@
+node_modules
+.git
+.env
+.env.*
+!.env.example
+apps/server/data
+apps/web/dist
+brag-output
+docs/SIGHTLINE_Presentation.pdf
+*.mp4
+*.log
+npm-debug.log*

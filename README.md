@@ -143,20 +143,23 @@ npm run dev
 # Option 4: Production single-server mode (http://127.0.0.1:3001)
 npm run build
 npm --workspace apps/server run start
+
+# Option 5: Public / Docker / Render deployment (sets HOST=0.0.0.0 + Access Gate UI)
+SIGHTLINE_ADMIN_TOKEN=choose-a-strong-secret docker compose up -d --build
 ```
-*First server startup automatically runs the full deterministic pipeline to seed `run_demo_flagship_01` (`138` total tasks = `2` un-scored warm-up + `136` non-warm-up candidate tasks; `5` invalid rejected → `131` valid scored) into local SQLite (`apps/server/data/sightline.db`).*
+*First server startup automatically runs the full deterministic pipeline to seed `run_demo_flagship_01` (`138` total tasks = `2` un-scored warm-up + `136` non-warm-up candidate tasks; `5` invalid rejected → `131` valid scored) into local SQLite (`apps/server/data/sightline.db`, or `/data/sightline.db` in containers).*
 
 ### 4. Verification, Tests & Sample Regeneration
 ```bash
 npm run typecheck       # Strict TypeScript checks across apps/server and apps/web
-npm test                # 16 automated tests (generator, solvers, validity, security guards, prompt metadata, E2E ZIP audit)
+npm test                # Automated tests (generator, solvers, validity, security/cookie guards, prompt metadata, E2E ZIP audit)
 npm run build           # Server typecheck + Vite production bundle
 npm run export:samples  # Regenerate sample_benchmark/ directly from SQLite
 ```
 
 ### 5. Security & Public Deployment Notes
-- Default host is `HOST=127.0.0.1` with CORS restricted to loopback origins (`SIGHTLINE_ALLOWED_ORIGINS` overrides).
-- **Do not expose SIGHTLINE directly to the public internet without authentication & TLS:** when bound beyond `127.0.0.1` or when `SIGHTLINE_ADMIN_TOKEN` is set, the server enforces Bearer/`x-sightline-admin-token` auth (returning `403` if tokenless on non-loopback, or `401` on missing/invalid token) across **all** mutating endpoints (`POST /api/runs`, `generate`, `validate`, `evaluate`, `:action` pause/resume/cancel, `replay`, `judge-run`, `preview/scene`, `verify-export`, `verify-bundle`, `/api/settings/providers`) **and** all benchmark API data/stream/scene asset endpoints (`/api/*` except `/api/health`, plus `/assets/*.{png,svg,json}`). Always run behind an HTTPS reverse proxy when hosting remotely.
+- **Zero-config local mode:** Default host is `HOST=127.0.0.1` (`PORT=3001`) with loopback CORS; the UI opens immediately without prompts.
+- **Public deployment (`Dockerfile`, `docker-compose.yml`, `render.yaml`):** When `HOST=0.0.0.0` (or when `SIGHTLINE_ADMIN_TOKEN` is set), the UI displays an **Access Gate** login card (`POST /api/auth/login`) that issues an HMAC-signed `HttpOnly` session cookie while preserving `Authorization: Bearer` / `x-sightline-admin-token` auth across `/api/*` (except `/api/health` and `/api/auth/*`) and `/assets/*.{png,svg,json}`. Always host behind HTTPS in production.
 
 ---
 

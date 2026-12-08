@@ -1,5 +1,7 @@
-import { timingSafeEqual } from 'node:crypto';
-import type { FastifyReply, FastifyRequest } from 'fastify';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { FastifyRequest, FastifyReply } from 'fastify';
+
+export const ADMIN_SESSION_COOKIE = 'sightline_admin_session';
 
 export function isLoopbackAddress(hostOrIp: string | undefined): boolean {
   if (!hostOrIp) return false;
@@ -7,7 +9,7 @@ export function isLoopbackAddress(hostOrIp: string | undefined): boolean {
   return h === '127.0.0.1' || h === '::1' || h === 'localhost' || h === '::ffff:127.0.0.1';
 }
 
-export function isAllowedCorsOrigin(origin: string | undefined): boolean {
+export function isAllowedCorsOrigin(origin: string | undefined, requestHost?: string): boolean {
   if (!origin) return true; // Same-origin, curl, or server-to-server requests
   const extra = (process.env.SIGHTLINE_ALLOWED_ORIGINS ?? '')
     .split(',')
@@ -17,20 +19,54 @@ export function isAllowedCorsOrigin(origin: string | undefined): boolean {
 
   try {
     const parsed = new URL(origin);
-    return (
-      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
-      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1' || parsed.hostname === '[::1]')
-    );
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return false;
+    }
+    if (
+      parsed.hostname === 'localhost' ||
+      parsed.hostname === '127.0.0.1' ||
+      parsed.hostname === '[::1]'
+    ) {
+      return true;
+    }
+    if (requestHost) {
+      const normalizedHost = requestHost.split(',')[0]?.trim().toLowerCase();
+      if (normalizedHost && parsed.host.toLowerCase() === normalizedHost) {
+        return true;
+      }
+    }
+    return false;
   } catch {
     return false;
   }
 }
 
-function safeTokenMatch(provided: string, expected: string): boolean {
+export function safeTokenMatch(provided: string, expected: string): boolean {
   const a = Buffer.from(provided);
   const b = Buffer.from(expected);
   if (a.length !== b.length) return false;
   return timingSafeEqual(a, b);
+}
+
+export function deriveAdminSessionValue(adminToken: string): string {
+  return createHmac('sha256', adminToken).update('sightline-admin-session-v1').digest('hex');
+}
+
+function parseCookieValue(cookieHeader: string | undefined, targetName: string): string {
+  if (!cookieHeader) return '';
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const name = part.slice(0, idx).trim();
+    if (name !== targetName) continue;
+    const rawVal = part.slice(idx + 1).trim();
+    try {
+      return decodeURIComponent(rawVal);
+    } catch {
+      return rawVal;
+    }
+  }
+  return '';
 }
 
 function getProvidedAdminToken(req: FastifyRequest): string {
@@ -46,6 +82,80 @@ function getProvidedAdminToken(req: FastifyRequest): string {
   return headerToken || bearerToken;
 }
 
+export function hasValidAdminAuth(req: FastifyRequest): boolean {
+  const configuredToken = process.env.SIGHTLINE_ADMIN_TOKEN?.trim();
+  if (!configuredToken) return false;
+
+  const headerCandidate = getProvidedAdminToken(req);
+  if (headerCandidate && safeTokenMatch(headerCandidate, configuredToken)) {
+    return true;
+  }
+
+  const cookieCandidate = parseCookieValue(req.headers.cookie, ADMIN_SESSION_COOKIE);
+  if (cookieCandidate && safeTokenMatch(cookieCandidate, deriveAdminSessionValue(configuredToken))) {
+    return true;
+  }
+
+  return false;
+}
+
+export function getAuthStatus(req: FastifyRequest): {
+  authRequired: boolean;
+  authenticated: boolean;
+  misconfiguredPublicHost: boolean;
+} {
+  const configuredToken = process.env.SIGHTLINE_ADMIN_TOKEN?.trim();
+  const bindHost = process.env.HOST ?? '127.0.0.1';
+  const isLoopback = isLoopbackAddress(bindHost) && isLoopbackAddress(req.ip);
+
+  if (configuredToken) {
+    return {
+      authRequired: true,
+      authenticated: hasValidAdminAuth(req),
+      misconfiguredPublicHost: false,
+    };
+  }
+
+  if (!isLoopback) {
+    return {
+      authRequired: true,
+      authenticated: false,
+      misconfiguredPublicHost: true,
+    };
+  }
+
+  return {
+    authRequired: false,
+    authenticated: true,
+    misconfiguredPublicHost: false,
+  };
+}
+
+export function isHttpsRequest(req: FastifyRequest): boolean {
+  if (req.protocol === 'https') return true;
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  if (typeof forwardedProto === 'string') {
+    return forwardedProto.split(',')[0]?.trim().toLowerCase() === 'https';
+  }
+  return false;
+}
+
+export function buildAdminSessionCookie(
+  value: string,
+  maxAgeSeconds: number,
+  secure: boolean,
+): string {
+  const parts = [
+    `${ADMIN_SESSION_COOKIE}=${value}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${maxAgeSeconds}`,
+  ];
+  if (secure) parts.push('Secure');
+  return parts.join('; ');
+}
+
 async function enforceAdminOrLoopbackAccess(
   req: FastifyRequest,
   reply: FastifyReply,
@@ -55,8 +165,7 @@ async function enforceAdminOrLoopbackAccess(
   const bindHost = process.env.HOST ?? '127.0.0.1';
 
   if (configuredToken) {
-    const candidate = getProvidedAdminToken(req);
-    if (!candidate || !safeTokenMatch(candidate, configuredToken)) {
+    if (!hasValidAdminAuth(req)) {
       return reply.code(401).send({
         error: `Unauthorized: valid SIGHTLINE_ADMIN_TOKEN required for ${scopeLabel}.`,
       });

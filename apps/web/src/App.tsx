@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Lock } from 'lucide-react';
 import { sightlineApi } from './api/client';
 import { LabShell } from './components/layout/LabShell';
 import { ConfigurePage } from './pages/ConfigurePage';
@@ -15,9 +16,37 @@ export function App() {
   const [activeRunId, setActiveRunId] = useState<string>('');
   const [bootError, setBootError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [seeding, setSeeding] = useState(false);
+
+  const [authRequired, setAuthRequired] = useState(false);
+  const [authenticated, setAuthenticated] = useState(true);
+  const [misconfiguredPublicHost, setMisconfiguredPublicHost] = useState(false);
+  const [tokenInput, setTokenInput] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [submittingAuth, setSubmittingAuth] = useState(false);
 
   const refreshRuns = useCallback(async (preferRunId?: string) => {
     try {
+      const auth = await sightlineApi.getAuthStatus();
+      setAuthRequired(auth.authRequired);
+      setAuthenticated(auth.authenticated);
+      setMisconfiguredPublicHost(auth.misconfiguredPublicHost);
+
+      if (auth.misconfiguredPublicHost || !auth.authenticated) {
+        setBootError(null);
+        setLoading(false);
+        return;
+      }
+
+      const health = await sightlineApi.getHealth();
+      if (health.seeding) {
+        setSeeding(true);
+        setBootError(null);
+        setLoading(true);
+        return;
+      }
+      setSeeding(false);
+
       const res = await sightlineApi.listRuns();
       setRuns(res.runs);
       setBootError(null);
@@ -39,7 +68,113 @@ export function App() {
     void refreshRuns();
   }, [refreshRuns]);
 
-  if (loading && runs.length === 0) {
+  useEffect(() => {
+    if (!seeding) return;
+    const timer = setInterval(() => {
+      void refreshRuns();
+    }, 1500);
+    return () => clearInterval(timer);
+  }, [seeding, refreshRuns]);
+
+  async function handleLoginSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!tokenInput.trim()) return;
+    setSubmittingAuth(true);
+    setAuthError(null);
+    try {
+      await sightlineApi.loginAdmin(tokenInput.trim());
+      setTokenInput('');
+      setLoading(true);
+      await refreshRuns();
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Authentication failed');
+    } finally {
+      setSubmittingAuth(false);
+    }
+  }
+
+  async function handleLogout() {
+    await sightlineApi.logoutAdmin();
+    setRuns([]);
+    setActiveRunId('');
+    await refreshRuns();
+  }
+
+  if (misconfiguredPublicHost) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#090D16] p-6 text-slate-200">
+        <div className="max-w-lg rounded-2xl border border-amber-500/40 bg-[#0F1624] p-6 space-y-3">
+          <div className="font-display text-base font-bold text-amber-300">
+            Admin Token Required for Non-Loopback Deployment
+          </div>
+          <p className="text-xs leading-relaxed text-slate-300">
+            This server is exposed beyond <code className="text-cyan-300">127.0.0.1</code> without{' '}
+            <code className="text-cyan-300">SIGHTLINE_ADMIN_TOKEN</code> configured. Set{' '}
+            <code className="text-cyan-300">SIGHTLINE_ADMIN_TOKEN</code> in your deployment environment variables and redeploy to unlock the lab safely.
+          </p>
+          <button
+            type="button"
+            onClick={() => void refreshRuns()}
+            className="rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950"
+          >
+            Re-check Server Configuration
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (authRequired && !authenticated) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#090D16] p-6 text-slate-200">
+        <form
+          onSubmit={handleLoginSubmit}
+          className="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0F1624] p-6 space-y-4 shadow-2xl"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-500/15 text-cyan-300">
+              <Lock className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="font-display text-base font-bold tracking-wider text-slate-100">
+                SIGHTLINE ACCESS GATE
+              </div>
+              <div className="text-xs text-slate-400">
+                Enter your <code className="text-cyan-300">SIGHTLINE_ADMIN_TOKEN</code> to unlock this observatory
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="sightline-admin-token" className="block text-xs font-medium text-slate-300">
+              Admin Token
+            </label>
+            <input
+              id="sightline-admin-token"
+              type="password"
+              autoComplete="current-password"
+              value={tokenInput}
+              onChange={(e) => setTokenInput(e.target.value)}
+              placeholder="Paste SIGHTLINE_ADMIN_TOKEN"
+              className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
+            />
+          </div>
+
+          {authError && <p className="text-xs text-rose-400">{authError}</p>}
+
+          <button
+            type="submit"
+            disabled={submittingAuth || !tokenInput.trim()}
+            className="w-full rounded-lg bg-cyan-500 px-4 py-2.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-50 transition"
+          >
+            {submittingAuth ? 'Verifying...' : 'Unlock Observatory'}
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  if ((loading || seeding) && runs.length === 0) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#090D16] text-slate-300">
         <div className="text-center space-y-2">
@@ -47,7 +182,9 @@ export function App() {
             SIGHTLINE LAB
           </div>
           <div className="font-mono text-xs text-slate-400">
-            Initializing deterministic warehouse benchmark observatory...
+            {seeding
+              ? 'Generating deterministic flagship warehouse benchmark scenes (~15s on first boot)...'
+              : 'Initializing deterministic warehouse benchmark observatory...'}
           </div>
         </div>
       </div>
@@ -81,6 +218,8 @@ export function App() {
         activeRunId={activeRunId}
         onSelectRun={setActiveRunId}
         onRunCreated={(id) => refreshRuns(id)}
+        authRequired={authRequired}
+        onLogout={handleLogout}
       >
         <Routes>
           <Route

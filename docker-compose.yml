@@ -1,0 +1,25 @@
+services:
+  sightline:
+    build: .
+    ports:
+      - "${PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3001
+      SIGHTLINE_DB_PATH: /data/sightline.db
+      SIGHTLINE_ASSETS_DIR: /data/assets
+      SIGHTLINE_ADMIN_TOKEN: ${SIGHTLINE_ADMIN_TOKEN:?Set SIGHTLINE_ADMIN_TOKEN in .env or shell before running docker compose}
+      SIGHTLINE_ALLOWED_ORIGINS: ${SIGHTLINE_ALLOWED_ORIGINS:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENAI_COMPAT_BASE_URL: ${OPENAI_COMPAT_BASE_URL:-}
+      OPENAI_COMPAT_API_KEY: ${OPENAI_COMPAT_API_KEY:-}
+    volumes:
+      - sightline_data:/data
+    restart: unless-stopped
+
+volumes:
+  sightline_data:

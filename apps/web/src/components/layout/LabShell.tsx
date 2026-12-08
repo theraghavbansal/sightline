@@ -8,6 +8,7 @@ import {
   FlaskConical,
   KeyRound,
   LayoutDashboard,
+  LogOut,
   Play,
   Settings2,
   ShieldCheck,
@@ -31,12 +32,16 @@ export function LabShell({
   activeRunId,
   onSelectRun,
   onRunCreated,
+  authRequired = false,
+  onLogout,
   children,
 }: {
   runs: RunSummaryRecord[];
   activeRunId: string;
   onSelectRun: (runId: string) => void;
   onRunCreated: (runId: string) => Promise<void> | void;
+  authRequired?: boolean;
+  onLogout?: () => Promise<void> | void;
   children: ReactNode;
 }) {
   const [vaultOpen, setVaultOpen] = useState(false);
@@ -118,6 +123,17 @@ export function LabShell({
             <Play className="h-3.5 w-3.5" />
             <span>{launchingDemo ? 'Running Live Demo...' : '1-Click Live Demo Run'}</span>
           </button>
+
+          {authRequired && onLogout && (
+            <button
+              type="button"
+              onClick={() => void onLogout()}
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-800 bg-[#090D16] px-3 py-1.5 text-[11px] font-medium text-slate-400 hover:border-slate-700 hover:text-slate-200 transition"
+            >
+              <LogOut className="h-3 w-3" />
+              <span>Lock Session</span>
+            </button>
+          )}
         </div>
       </aside>
 

@@ -13,7 +13,7 @@ import type {
 } from '../types/api';
 
 async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+  const res = await fetch(url, { credentials: 'same-origin', ...init });
   if (!res.ok) {
     let msg = `HTTP ${res.status}`;
     try {
@@ -28,6 +28,24 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const sightlineApi = {
+  getHealth: () =>
+    apiFetch<{ status: string; service: string; seeding?: boolean; timestamp: string }>('/api/health'),
+
+  getAuthStatus: () =>
+    apiFetch<{ authRequired: boolean; authenticated: boolean; misconfiguredPublicHost: boolean }>(
+      '/api/auth/status',
+    ),
+
+  loginAdmin: (token: string) =>
+    apiFetch<{ ok: boolean; authenticated: boolean }>('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    }),
+
+  logoutAdmin: () =>
+    apiFetch<{ ok: boolean; authenticated: boolean }>('/api/auth/logout', { method: 'POST' }),
+
   listRuns: () => apiFetch<{ runs: RunSummaryRecord[] }>('/api/runs'),
 
   getRun: (runId: string) =>
