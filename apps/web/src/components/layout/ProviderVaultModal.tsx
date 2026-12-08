@@ -54,6 +54,7 @@ export function ProviderVaultModal({
       setOpenrouter('');
       setCompatKey('');
       setMsg('Saved securely to server-side memory vault.');
+      window.dispatchEvent(new CustomEvent('sightline:models-updated'));
       onSaved?.();
     } catch (err) {
       setMsg(err instanceof Error ? err.message : 'Failed to save provider settings');

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Dices, GitCompareArrows, Play, RefreshCw, Sliders } from 'lucide-react';
 import { sightlineApi } from '../api/client';
@@ -81,9 +81,19 @@ export function ConfigurePage({
   const [previewData, setPreviewData] = useState<Awaited<ReturnType<typeof sightlineApi.previewScene>> | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
 
-  useEffect(() => {
-    sightlineApi.getModels().then((res) => setModels(res.models)).catch(() => {});
+  const loadModels = useCallback(() => {
+    sightlineApi
+      .getModels()
+      .then((res) => setModels(res.models))
+      .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    loadModels();
+    const onModelsUpdated = () => loadModels();
+    window.addEventListener('sightline:models-updated', onModelsUpdated);
+    return () => window.removeEventListener('sightline:models-updated', onModelsUpdated);
+  }, [loadModels]);
 
   useEffect(() => {
     if (readOnly) {
@@ -308,9 +318,18 @@ export function ConfigurePage({
 
             {/* Model Adapters */}
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                Multimodal Adapters & Controls
-              </label>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="block text-xs font-medium text-slate-300">
+                  Multimodal Adapters & Controls
+                </label>
+                <button
+                  type="button"
+                  onClick={loadModels}
+                  className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800/70 px-2 py-0.5 text-[10px] font-medium text-slate-300 hover:border-cyan-500/40 hover:text-cyan-200"
+                >
+                  <RefreshCw className="h-2.5 w-2.5" /> Refresh Key Status
+                </button>
+              </div>
               <div className="max-h-52 space-y-1.5 overflow-y-auto pr-1">
                 {models.map((m) => {
                   const checked = selectedModelIds.includes(m.modelId);
