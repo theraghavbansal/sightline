@@ -39,7 +39,7 @@ if (liveConfigured.length === 0) {
     [
       'No live multimodal model API key detected in environment or .env.',
       'Set one of the following in .env before running `npm run eval:live`:',
-      '  - GEMINI_API_KEY=AIza...       (evaluates gemini:gemini-2.5-flash)',
+      '  - GEMINI_API_KEY=AIza...       (evaluates gemini:gemini-3.8-flash)',
       '  - OPENROUTER_API_KEY=sk-or-... (evaluates openrouter:qwen/qwen2.5-vl-72b-instruct or --model=openrouter:qwen/qwen2.5-vl-32b-instruct:free)',
       '  - OPENAI_API_KEY=sk-...        (evaluates openai:gpt-4o-mini)',
       '  - ANTHROPIC_API_KEY=sk-ant-... (evaluates anthropic:claude-sonnet-4-20250514)',

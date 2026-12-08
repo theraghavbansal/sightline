@@ -9,8 +9,8 @@ export function getRegisteredAdapters(): ModelAdapter[] {
     new SyntheticBaselineAdapter('cv_spatial_alpha'),
     new SyntheticBaselineAdapter('cv_counting_beta'),
     new SyntheticBaselineAdapter('text_only_blind'),
-    new GeminiVisionAdapter('gemini-2.5-flash', 'Gemini 2.5 Flash (Live API)'),
-    new GeminiVisionAdapter('gemini-2.5-pro', 'Gemini 2.5 Pro (Live API)'),
+    new GeminiVisionAdapter('gemini-3.8-flash', 'Gemini 3.8 Flash (Live API)'),
+    new GeminiVisionAdapter('gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite (Live API)'),
     new OpenAIVisionAdapter({
       exactModelIdentifier: 'gpt-4o-mini',
       displayName: 'GPT-4o mini (Live API)',
@@ -61,5 +61,11 @@ export function getRegisteredAdapters(): ModelAdapter[] {
 }
 
 export function getAdapterById(modelId: string): ModelAdapter | undefined {
-  return getRegisteredAdapters().find((a) => a.descriptor.modelId === modelId);
+  const registered = getRegisteredAdapters().find((a) => a.descriptor.modelId === modelId);
+  if (registered) return registered;
+  if (modelId.startsWith('gemini:') && modelId.length > 7) {
+    const exactId = modelId.slice(7).trim();
+    if (exactId) return new GeminiVisionAdapter(exactId, `${exactId} (Live API)`);
+  }
+  return undefined;
 }

@@ -3,7 +3,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-24%20(native%20SQLite)-339933?logo=node.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-19%20%2B%20Vite%207-61DAFB?logo=react&logoColor=black)
-![Tests](https://img.shields.io/badge/Tests-18%2F18%20Passing-10B981)
+![Tests](https://img.shields.io/badge/Tests-19%2F19%20Passing-10B981)
 ![Ground Truth](https://img.shields.io/badge/Ground%20Truth-100%25%20Deterministic-22D3EE)
 [![Live Demo](https://img.shields.io/badge/Live%20App-Render-06B6D4)](https://sightline-6g2e.onrender.com/)
 

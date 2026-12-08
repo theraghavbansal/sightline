@@ -17,7 +17,7 @@ import {
   buildFairEvaluationPrompt,
   buildFairEvaluationPromptTemplate,
 } from './adapters/base.ts';
-import { getAdapterById, getRegisteredAdapters } from './adapters/registry.ts';
+import { getAdapterById } from './adapters/registry.ts';
 import { computeRunAnalytics, type RunAnalyticsResult } from './analyticsEngine.ts';
 import { buildCounterfactualPair } from './counterfactualEngine.ts';
 import { deterministicId, SeededRNG, sha256Hex } from './prng.ts';
@@ -140,9 +140,8 @@ export function createBenchmarkRun(
   const runId = customRunId ?? deterministicId('run', config.name, config.seed, Date.now());
   const createdAt = new Date().toISOString();
 
-  const allAdapters = getRegisteredAdapters();
   const models: ModelDescriptor[] = config.modelIds
-    .map((id) => allAdapters.find((a) => a.descriptor.modelId === id)?.descriptor)
+    .map((id) => getAdapterById(id)?.descriptor)
     .filter((d): d is ModelDescriptor => Boolean(d));
 
   for (const m of models) {

@@ -8,19 +8,76 @@ import {
   type ModelAdapter,
 } from './base.ts';
 
+const GEMINI_PRICING_PER_1M: Record<string, { input: number; output: number }> = {
+  'gemini-3.8-flash': { input: 0.75, output: 3.75 },
+  'gemini-3.5-flash-lite': { input: 0.30, output: 2.50 },
+  'gemini-3.1-pro-preview': { input: 2.00, output: 12.00 },
+  'gemini-2.5-flash': { input: 0.15, output: 0.60 },
+};
+
+export function buildGeminiGenerationConfig(
+  exactModelIdentifier: string,
+  options: { temperature: number; maxTokens: number },
+): Record<string, unknown> {
+  const base = {
+    temperature: options.temperature,
+    responseMimeType: 'application/json',
+  };
+
+  if (exactModelIdentifier.includes('2.5-flash')) {
+    return {
+      ...base,
+      maxOutputTokens: options.maxTokens,
+      thinkingConfig: { thinkingBudget: 0 },
+    };
+  }
+  if (exactModelIdentifier.includes('2.5-pro')) {
+    return {
+      ...base,
+      maxOutputTokens: Math.max(options.maxTokens, 512),
+    };
+  }
+  if (exactModelIdentifier.includes('3.5-flash-lite')) {
+    return {
+      ...base,
+      maxOutputTokens: Math.max(options.maxTokens, 256),
+      thinkingConfig: { thinkingLevel: 'minimal' },
+    };
+  }
+
+  // Gemini 3.8 Flash / 3.1 Pro / 4.x models use thinkingLevel (minimal unsupported on 3.8-flash)
+  return {
+    ...base,
+    maxOutputTokens: Math.max(options.maxTokens, 512),
+    thinkingConfig: { thinkingLevel: 'low' },
+  };
+}
+
+export function extractGeminiCandidateText(result: Record<string, unknown>): string {
+  const candidates = result.candidates as
+    | Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>
+    | undefined;
+  const parts = candidates?.[0]?.content?.parts ?? [];
+  const answerPart = [...parts]
+    .reverse()
+    .find((p) => p.thought !== true && typeof p.text === 'string' && p.text.trim().length > 0);
+  return answerPart?.text ?? parts[0]?.text ?? '';
+}
+
 export class GeminiVisionAdapter implements ModelAdapter {
   readonly descriptor: ModelDescriptor;
 
-  constructor(exactModelIdentifier = 'gemini-2.5-flash', displayName = 'Gemini 2.5 Flash') {
+  constructor(exactModelIdentifier = 'gemini-3.8-flash', displayName = 'Gemini 3.8 Flash (Live API)') {
+    const pricing = GEMINI_PRICING_PER_1M[exactModelIdentifier];
     this.descriptor = {
       modelId: `gemini:${exactModelIdentifier}`,
       provider: 'gemini',
       exactModelIdentifier,
       displayName,
       isLiveApi: true,
-      pricingKnown: exactModelIdentifier === 'gemini-2.5-flash',
-      inputCostPer1MTokens: exactModelIdentifier === 'gemini-2.5-flash' ? 0.15 : undefined,
-      outputCostPer1MTokens: exactModelIdentifier === 'gemini-2.5-flash' ? 0.6 : undefined,
+      pricingKnown: Boolean(pricing),
+      inputCostPer1MTokens: pricing?.input,
+      outputCostPer1MTokens: pricing?.output,
       notes: 'Google Gemini Multimodal REST API',
     };
   }
@@ -85,17 +142,13 @@ export class GeminiVisionAdapter implements ModelAdapter {
           },
           body: JSON.stringify({
             contents: [{ role: 'user', parts }],
-            generationConfig: {
-              temperature: input.temperature,
-              maxOutputTokens:
-                this.descriptor.exactModelIdentifier.includes('2.5-pro')
-                  ? Math.max(input.maxTokens, 512)
-                  : input.maxTokens,
-              responseMimeType: 'application/json',
-              ...(this.descriptor.exactModelIdentifier.includes('2.5-flash')
-                ? { thinkingConfig: { thinkingBudget: 0 } }
-                : {}),
-            },
+            generationConfig: buildGeminiGenerationConfig(
+              this.descriptor.exactModelIdentifier,
+              {
+                temperature: input.temperature,
+                maxTokens: input.maxTokens,
+              },
+            ),
           }),
           signal: AbortSignal.timeout(45_000),
         });
@@ -107,8 +160,7 @@ export class GeminiVisionAdapter implements ModelAdapter {
       });
 
       const latencyMs = Math.round(performance.now() - start);
-      const candidates = result.candidates as Array<{ content?: { parts?: Array<{ text?: string }> } }> | undefined;
-      const rawText = candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+      const rawText = extractGeminiCandidateText(result);
       const usageMeta = result.usageMetadata as
         | { promptTokenCount?: number; candidatesTokenCount?: number; totalTokenCount?: number }
         | undefined;
@@ -155,7 +207,7 @@ export class GeminiVisionAdapter implements ModelAdapter {
           imageSha256: input.imageSha256,
           promptHash,
           textOnlyMode: input.textOnlyMode,
-          attemptCount: 3,
+          attemptCount: 1,
           evaluatedAt: new Date().toISOString(),
         },
       };
