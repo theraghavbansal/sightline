@@ -3,8 +3,11 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-24%20(native%20SQLite)-339933?logo=node.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-19%20%2B%20Vite%207-61DAFB?logo=react&logoColor=black)
-![Tests](https://img.shields.io/badge/Tests-16%2F16%20Passing-10B981)
+![Tests](https://img.shields.io/badge/Tests-17%2F17%20Passing-10B981)
 ![Ground Truth](https://img.shields.io/badge/Ground%20Truth-100%25%20Deterministic-22D3EE)
+[![Live Demo](https://img.shields.io/badge/Live%20App-Render-06B6D4)](https://sightline-6g2e.onrender.com/)
+
+> **Live Deployment:** **[https://sightline-6g2e.onrender.com/](https://sightline-6g2e.onrender.com/)** *(Protected by the SIGHTLINE Access Gate — evaluators/judges can unlock using the `SIGHTLINE_ADMIN_TOKEN` provided in the submission notes, or run locally zero-config with `npm run dev`.)*
 
 > **Core promise:** Generate controlled visual challenges, verify answers from structured ground truth, test multimodal AI models on identical inputs, and expose *exactly* where their visual understanding breaks.
 
@@ -35,8 +38,8 @@ In flagship run `run_demo_flagship_01` (`seed = 20261205`), SIGHTLINE clones a w
 | **1. Runnable Source Code** | Full-stack TypeScript monorepo ([`apps/server`](apps/server), [`apps/web`](apps/web)), [`.env.example`](.env.example), zero API keys or secrets committed |
 | **2. Sample Benchmark & Validation Evidence** | [`sample_benchmark/`](sample_benchmark/) — [`manifest.json`](sample_benchmark/manifest.json), [`tasks.jsonl`](sample_benchmark/tasks.jsonl), [`responses.jsonl`](sample_benchmark/responses.jsonl), [`validation_summary.json`](sample_benchmark/validation_summary.json), and 8 curated visual traces in [`selected_examples/`](sample_benchmark/selected_examples/) |
 | **3. Evaluation Report & Failure Traces** | [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md) (Flagship baselines) + [**`sample_benchmark/live_eval_report.md`**](sample_benchmark/live_eval_report.md) (Live `qwen/qwen2.5-vl-72b-instruct` OpenRouter run) + [`results.csv`](sample_benchmark/results.csv) + [`live_results.csv`](sample_benchmark/live_results.csv) |
-| **4. End-to-End Demo (CLI & Web UI)** | [63s Narrated Pipeline Walkthrough (Google Drive)](https://drive.google.com/drive/folders/16reNND73pcrykHWBG_2NASTNJ_8_Ogzx?usp=drive_link) • [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) — run `npm run demo` (~20s CLI proof, 51 scenes) or `npm run dev` (6-screen interactive lab, 138 flagship tasks) |
-| **5. Technical Architecture & Limitations** | [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md) — 7 engines, exact math/solvers, fairness controls, security hardening, ZIP SHA-256 verification, and limitations |
+| **4. Live App & End-to-End Demo** | **[Live Web Observatory (Render)](https://sightline-6g2e.onrender.com/)** • [63s Narrated Pipeline Walkthrough (Google Drive)](https://drive.google.com/drive/folders/16reNND73pcrykHWBG_2NASTNJ_8_Ogzx?usp=drive_link) • [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) — run `npm run demo` (~20s CLI proof, 51 scenes) or `npm run dev` (6-screen interactive lab, 138 flagship tasks) |
+| **5. Presentation & Architecture** | [`docs/SIGHTLINE_Presentation.pdf`](docs/SIGHTLINE_Presentation.pdf) (11-slide hackathon deck) • [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md) — 7 engines, exact math/solvers, fairness controls, security hardening, ZIP SHA-256 verification, and limitations |
 
 > **Demo Walkthrough Recording:** **[Watch 63s Narrated End-to-End Pipeline Walkthrough (Google Drive)](https://drive.google.com/drive/folders/16reNND73pcrykHWBG_2NASTNJ_8_Ogzx?usp=drive_link)** — narrated end-to-end pipeline film covering seeded CLI generation (`npm run demo`), un-antialiased pixel-mask visibility, `7.84 px` tie-margin rejection, live OpenRouter `qwen/qwen2.5-vl-72b-instruct` route failure forensics, `-23.0 px` counterfactual boundary inspection, `16/16` offline tests, and ZIP SHA-256 verification (also see [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md)).
 
