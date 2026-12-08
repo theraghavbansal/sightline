@@ -99,20 +99,28 @@ export function hasValidAdminAuth(req: FastifyRequest): boolean {
   return false;
 }
 
+export function isPublicReadOnlyEnabled(): boolean {
+  return process.env.SIGHTLINE_PUBLIC_READONLY?.trim().toLowerCase() === 'true';
+}
+
 export function getAuthStatus(req: FastifyRequest): {
   authRequired: boolean;
   authenticated: boolean;
   misconfiguredPublicHost: boolean;
+  publicReadOnly: boolean;
 } {
   const configuredToken = process.env.SIGHTLINE_ADMIN_TOKEN?.trim();
   const bindHost = process.env.HOST ?? '127.0.0.1';
   const isLoopback = isLoopbackAddress(bindHost) && isLoopbackAddress(req.ip);
 
   if (configuredToken) {
+    const isAuthed = hasValidAdminAuth(req);
+    const readOnlyGuest = !isAuthed && isPublicReadOnlyEnabled();
     return {
-      authRequired: true,
-      authenticated: hasValidAdminAuth(req),
+      authRequired: !readOnlyGuest,
+      authenticated: isAuthed,
       misconfiguredPublicHost: false,
+      publicReadOnly: readOnlyGuest,
     };
   }
 
@@ -121,6 +129,7 @@ export function getAuthStatus(req: FastifyRequest): {
       authRequired: true,
       authenticated: false,
       misconfiguredPublicHost: true,
+      publicReadOnly: false,
     };
   }
 
@@ -128,6 +137,7 @@ export function getAuthStatus(req: FastifyRequest): {
     authRequired: false,
     authenticated: true,
     misconfiguredPublicHost: false,
+    publicReadOnly: false,
   };
 }
 
@@ -160,17 +170,21 @@ async function enforceAdminOrLoopbackAccess(
   req: FastifyRequest,
   reply: FastifyReply,
   scopeLabel: string,
+  allowPublicReadOnly = false,
 ): Promise<void> {
   const configuredToken = process.env.SIGHTLINE_ADMIN_TOKEN?.trim();
   const bindHost = process.env.HOST ?? '127.0.0.1';
 
   if (configuredToken) {
-    if (!hasValidAdminAuth(req)) {
-      return reply.code(401).send({
-        error: `Unauthorized: valid SIGHTLINE_ADMIN_TOKEN required for ${scopeLabel}.`,
-      });
+    if (hasValidAdminAuth(req)) {
+      return;
     }
-    return;
+    if (allowPublicReadOnly && isPublicReadOnlyEnabled()) {
+      return;
+    }
+    return reply.code(401).send({
+      error: `Unauthorized: valid SIGHTLINE_ADMIN_TOKEN required for ${scopeLabel}.`,
+    });
   }
 
   // No admin token set: only permit loopback client requests on a loopback bind
@@ -190,19 +204,20 @@ export async function requireProtectedMutationGuard(
   req: FastifyRequest,
   reply: FastifyReply,
 ): Promise<void> {
-  return enforceAdminOrLoopbackAccess(req, reply, 'mutating endpoints');
+  return enforceAdminOrLoopbackAccess(req, reply, 'mutating endpoints', false);
 }
 
 /**
  * Guards benchmark read/data-access endpoints (runs, tasks, scenes, ground truth, exports, SSE):
  * - Allows zero-config loopback browsing on 127.0.0.1 when SIGHTLINE_ADMIN_TOKEN is unset.
- * - Fails closed with 401/403 whenever bound beyond loopback or when SIGHTLINE_ADMIN_TOKEN is enabled.
+ * - Allows unauthenticated GET/HEAD showcase access only when SIGHTLINE_ADMIN_TOKEN is set AND SIGHTLINE_PUBLIC_READONLY=true.
+ * - Otherwise fails closed with 401/403 beyond loopback.
  */
 export async function requireProtectedReadGuard(
   req: FastifyRequest,
   reply: FastifyReply,
 ): Promise<void> {
-  return enforceAdminOrLoopbackAccess(req, reply, 'benchmark data endpoints');
+  return enforceAdminOrLoopbackAccess(req, reply, 'benchmark data endpoints', true);
 }
 
 export function createSlidingWindowRateLimiter(maxRequestsPerMinute: number) {

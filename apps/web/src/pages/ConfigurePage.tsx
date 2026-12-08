@@ -44,8 +44,12 @@ const CF_OPERATORS: Array<{ id: CounterfactualOperator; label: string; kind: 'ch
 
 export function ConfigurePage({
   onRunCreated,
+  readOnly = false,
+  onRequestUnlock,
 }: {
   onRunCreated: (runId: string) => Promise<void> | void;
+  readOnly?: boolean;
+  onRequestUnlock?: () => void;
 }) {
   const navigate = useNavigate();
   const [name, setName] = useState('Warehouse Crash-Test Experiment');
@@ -82,6 +86,10 @@ export function ConfigurePage({
   }, []);
 
   useEffect(() => {
+    if (readOnly) {
+      setPreviewLoading(false);
+      return;
+    }
     let alive = true;
     setPreviewLoading(true);
     sightlineApi
@@ -96,13 +104,14 @@ export function ConfigurePage({
       .then((res) => {
         if (alive) setPreviewData(res);
       })
+      .catch(() => {})
       .finally(() => {
         if (alive) setPreviewLoading(false);
       });
     return () => {
       alive = false;
     };
-  }, [seed, previewLayout, previewCategory, previewOp, previewCfOp]);
+  }, [readOnly, seed, previewLayout, previewCategory, previewOp, previewCfOp]);
 
   function toggleItem<T>(arr: T[], item: T, setter: (next: T[]) => void) {
     if (arr.includes(item)) {
@@ -403,6 +412,21 @@ export function ConfigurePage({
               </div>
             </div>
 
+            {readOnly && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200">
+                <span>Read-Only Demo Mode: unlock Admin to create custom runs or run live previews.</span>
+                {onRequestUnlock && (
+                  <button
+                    type="button"
+                    onClick={onRequestUnlock}
+                    className="rounded-md bg-amber-400/20 px-2.5 py-1 text-[11px] font-semibold text-amber-100 hover:bg-amber-400/30"
+                  >
+                    Unlock Admin
+                  </button>
+                )}
+              </div>
+            )}
+
             {error && (
               <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
                 {error}
@@ -498,6 +522,26 @@ export function ConfigurePage({
               </select>
             </div>
           </div>
+
+          {readOnly && !previewData && (
+            <div className="rounded-xl border border-slate-800 bg-[#090D16] p-6 text-center space-y-2">
+              <div className="text-xs font-medium text-slate-300">
+                Live custom seed synthesis is protected in Public Read-Only Demo Mode.
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Browse existing generated scenes in Scene Explorer or Failure Inspector, or unlock Admin to preview new seeds.
+              </p>
+              {onRequestUnlock && (
+                <button
+                  type="button"
+                  onClick={onRequestUnlock}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400"
+                >
+                  Unlock Admin Sandbox
+                </button>
+              )}
+            </div>
+          )}
 
           {previewData && (
             <div className="space-y-4">

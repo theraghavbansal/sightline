@@ -10,6 +10,8 @@ services:
         value: 0.0.0.0
       - key: SIGHTLINE_ADMIN_TOKEN
         generateValue: true
+      - key: SIGHTLINE_PUBLIC_READONLY
+        value: "true"
       - key: SIGHTLINE_DB_PATH
         value: /data/sightline.db
       - key: SIGHTLINE_ASSETS_DIR

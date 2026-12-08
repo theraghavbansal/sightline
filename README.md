@@ -3,11 +3,11 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-24%20(native%20SQLite)-339933?logo=node.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-19%20%2B%20Vite%207-61DAFB?logo=react&logoColor=black)
-![Tests](https://img.shields.io/badge/Tests-17%2F17%20Passing-10B981)
+![Tests](https://img.shields.io/badge/Tests-18%2F18%20Passing-10B981)
 ![Ground Truth](https://img.shields.io/badge/Ground%20Truth-100%25%20Deterministic-22D3EE)
 [![Live Demo](https://img.shields.io/badge/Live%20App-Render-06B6D4)](https://sightline-6g2e.onrender.com/)
 
-> **Live Deployment:** **[https://sightline-6g2e.onrender.com/](https://sightline-6g2e.onrender.com/)** *(Protected by the SIGHTLINE Access Gate — evaluators/judges can unlock using the `SIGHTLINE_ADMIN_TOKEN` provided in the submission notes, or run locally zero-config with `npm run dev`.)*
+> **Live Deployment:** **[https://sightline-6g2e.onrender.com/](https://sightline-6g2e.onrender.com/)** *(Public read-only showcase supported via `SIGHTLINE_PUBLIC_READONLY=true` while mutations & API keys stay protected by `SIGHTLINE_ADMIN_TOKEN`; run locally zero-config with `npm run dev`.)*
 
 > **Core promise:** Generate controlled visual challenges, verify answers from structured ground truth, test multimodal AI models on identical inputs, and expose *exactly* where their visual understanding breaks.
 
@@ -162,7 +162,7 @@ npm run export:samples  # Regenerate sample_benchmark/ directly from SQLite
 
 ### 5. Security & Public Deployment Notes
 - **Zero-config local mode:** Default host is `HOST=127.0.0.1` (`PORT=3001`) with loopback CORS; the UI opens immediately without prompts.
-- **Public deployment (`Dockerfile`, `docker-compose.yml`, `render.yaml`):** When `HOST=0.0.0.0` (or when `SIGHTLINE_ADMIN_TOKEN` is set), the UI displays an **Access Gate** login card (`POST /api/auth/login`) that issues an HMAC-signed `HttpOnly` session cookie while preserving `Authorization: Bearer` / `x-sightline-admin-token` auth across `/api/*` (except `/api/health` and `/api/auth/*`) and `/assets/*.{png,svg,json}`. Always host behind HTTPS in production.
+- **Public deployment (`Dockerfile`, `docker-compose.yml`, `render.yaml`):** When `HOST=0.0.0.0` (or when `SIGHTLINE_ADMIN_TOKEN` is set), mutating endpoints (`/api/runs`, `generate`, `validate`, `evaluate`, `replay`, `judge-run`, `preview/scene`, `verify-export`, `/api/settings/providers`) and API keys remain protected behind `SIGHTLINE_ADMIN_TOKEN` (via Bearer header, `x-sightline-admin-token`, or HMAC-signed `HttpOnly` cookie from `/api/auth/login`). Set `SIGHTLINE_PUBLIC_READONLY=true` alongside `SIGHTLINE_ADMIN_TOKEN` for password-free read-only judging while keeping mutations and provider keys locked. Always host behind HTTPS in production.
 
 ---
 

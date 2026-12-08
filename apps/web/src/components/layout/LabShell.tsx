@@ -8,6 +8,7 @@ import {
   FlaskConical,
   KeyRound,
   LayoutDashboard,
+  Lock,
   LogOut,
   Play,
   Settings2,
@@ -33,6 +34,9 @@ export function LabShell({
   onSelectRun,
   onRunCreated,
   authRequired = false,
+  publicReadOnly = false,
+  authenticated = true,
+  onOpenUnlock,
   onLogout,
   children,
 }: {
@@ -41,6 +45,9 @@ export function LabShell({
   onSelectRun: (runId: string) => void;
   onRunCreated: (runId: string) => Promise<void> | void;
   authRequired?: boolean;
+  publicReadOnly?: boolean;
+  authenticated?: boolean;
+  onOpenUnlock?: () => void;
   onLogout?: () => Promise<void> | void;
   children: ReactNode;
 }) {
@@ -49,8 +56,13 @@ export function LabShell({
   const navigate = useNavigate();
 
   const activeRun = runs.find((r) => r.runId === activeRunId) ?? runs[0];
+  const isReadOnlyGuest = publicReadOnly && !authenticated;
 
   async function handleQuickJudgeDemo() {
+    if (isReadOnlyGuest && onOpenUnlock) {
+      onOpenUnlock();
+      return;
+    }
     setLaunchingDemo(true);
     try {
       const res = await sightlineApi.launchJudgeDemo();
@@ -59,6 +71,14 @@ export function LabShell({
     } finally {
       setLaunchingDemo(false);
     }
+  }
+
+  function handleOpenVault() {
+    if (isReadOnlyGuest && onOpenUnlock) {
+      onOpenUnlock();
+      return;
+    }
+    setVaultOpen(true);
   }
 
   return (
@@ -107,7 +127,7 @@ export function LabShell({
         <div className="border-t border-slate-800/80 p-3 space-y-2">
           <button
             type="button"
-            onClick={() => setVaultOpen(true)}
+            onClick={handleOpenVault}
             className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700/80 bg-[#11192B] px-3 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/50 hover:text-cyan-200 transition"
           >
             <KeyRound className="h-3.5 w-3.5 text-cyan-400" />
@@ -124,7 +144,18 @@ export function LabShell({
             <span>{launchingDemo ? 'Running Live Demo...' : '1-Click Live Demo Run'}</span>
           </button>
 
-          {authRequired && onLogout && (
+          {isReadOnlyGuest && onOpenUnlock && (
+            <button
+              type="button"
+              onClick={onOpenUnlock}
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-[11px] font-medium text-amber-200 hover:bg-amber-500/20 transition"
+            >
+              <Lock className="h-3 w-3" />
+              <span>Read-Only · Unlock Admin</span>
+            </button>
+          )}
+
+          {authRequired && authenticated && onLogout && (
             <button
               type="button"
               onClick={() => void onLogout()}
@@ -179,11 +210,20 @@ export function LabShell({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setVaultOpen(true)}
+                onClick={handleOpenVault}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#11192B] px-2.5 py-1.5 text-xs text-slate-200 hover:border-cyan-500/40 lg:hidden"
               >
                 <KeyRound className="h-3.5 w-3.5 text-cyan-400" /> Keys
               </button>
+              {isReadOnlyGuest && onOpenUnlock && (
+                <button
+                  type="button"
+                  onClick={onOpenUnlock}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-200 hover:bg-amber-500/20"
+                >
+                  <Lock className="h-3 w-3" /> Read-Only Demo
+                </button>
+              )}
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
                 <ShieldCheck className="h-3.5 w-3.5" /> Deterministic Ground Truth
               </span>

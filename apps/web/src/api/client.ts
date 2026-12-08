@@ -15,6 +15,14 @@ import type {
 async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { credentials: 'same-origin', ...init });
   if (!res.ok) {
+    if (
+      res.status === 401 &&
+      typeof window !== 'undefined' &&
+      !url.startsWith('/api/auth/login') &&
+      !url.startsWith('/api/auth/status')
+    ) {
+      window.dispatchEvent(new CustomEvent('sightline:auth-required'));
+    }
     let msg = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { error?: string };
@@ -32,9 +40,12 @@ export const sightlineApi = {
     apiFetch<{ status: string; service: string; seeding?: boolean; timestamp: string }>('/api/health'),
 
   getAuthStatus: () =>
-    apiFetch<{ authRequired: boolean; authenticated: boolean; misconfiguredPublicHost: boolean }>(
-      '/api/auth/status',
-    ),
+    apiFetch<{
+      authRequired: boolean;
+      authenticated: boolean;
+      misconfiguredPublicHost: boolean;
+      publicReadOnly: boolean;
+    }>('/api/auth/status'),
 
   loginAdmin: (token: string) =>
     apiFetch<{ ok: boolean; authenticated: boolean }>('/api/auth/login', {

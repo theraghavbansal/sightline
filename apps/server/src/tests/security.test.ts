@@ -186,6 +186,7 @@ test('Deployment browser auth: cookie login session, same-origin CORS, and logou
       authRequired: true,
       authenticated: false,
       misconfiguredPublicHost: false,
+      publicReadOnly: false,
     });
 
     const badLogin = await app.inject({
@@ -225,6 +226,7 @@ test('Deployment browser auth: cookie login session, same-origin CORS, and logou
       authRequired: true,
       authenticated: true,
       misconfiguredPublicHost: false,
+      publicReadOnly: false,
     });
 
     const runsWithCookie = await app.inject({
@@ -262,5 +264,91 @@ test('Deployment browser auth: cookie login session, same-origin CORS, and logou
     else process.env.HOST = prevHost;
     if (prevToken === undefined) delete process.env.SIGHTLINE_ADMIN_TOKEN;
     else process.env.SIGHTLINE_ADMIN_TOKEN = prevToken;
+  }
+});
+
+test('Deployment public read-only showcase: allows read GETs without login while keeping all mutations locked', async () => {
+  const tmpDir = mkdtempSync(join(tmpdir(), 'sightline-sec-readonly-'));
+  const prevHost = process.env.HOST;
+  const prevToken = process.env.SIGHTLINE_ADMIN_TOKEN;
+  const prevReadOnly = process.env.SIGHTLINE_PUBLIC_READONLY;
+  process.env.HOST = '0.0.0.0';
+  process.env.SIGHTLINE_ADMIN_TOKEN = 'judge-admin-secret';
+  process.env.SIGHTLINE_PUBLIC_READONLY = 'true';
+
+  const { app, db } = await createSightlineApp({
+    dbPath: join(tmpDir, 'sec-ro.db'),
+    assetsDir: join(tmpDir, 'assets'),
+    seedDemoOnEmpty: false,
+  });
+
+  try {
+    const guestStatus = await app.inject({ method: 'GET', url: '/api/auth/status' });
+    assert.equal(guestStatus.statusCode, 200);
+    assert.deepEqual(guestStatus.json(), {
+      authRequired: false,
+      authenticated: false,
+      misconfiguredPublicHost: false,
+      publicReadOnly: true,
+    });
+
+    // Read-only GET endpoints are accessible without logging in
+    const runsRes = await app.inject({ method: 'GET', url: '/api/runs' });
+    assert.equal(runsRes.statusCode, 200);
+    const modelsRes = await app.inject({ method: 'GET', url: '/api/models' });
+    assert.equal(modelsRes.statusCode, 200);
+
+    // Every mutating endpoint MUST still return 401 without admin login
+    for (const req of [
+      { method: 'POST' as const, url: '/api/runs', payload: {} },
+      { method: 'POST' as const, url: '/api/runs/demo/generate' },
+      { method: 'POST' as const, url: '/api/runs/demo/evaluate' },
+      { method: 'POST' as const, url: '/api/demo/judge-run', payload: {} },
+      { method: 'POST' as const, url: '/api/preview/scene', payload: { seed: 1 } },
+      { method: 'POST' as const, url: '/api/settings/providers', payload: { openrouterApiKey: 'sk-test' } },
+    ]) {
+      const res = await app.inject(req);
+      assert.equal(res.statusCode, 401, `${req.method} ${req.url} must still fail with 401 in public read-only mode`);
+    }
+
+    // Admin login unlocks mutations cleanly
+    const loginRes = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { token: 'judge-admin-secret' },
+    });
+    assert.equal(loginRes.statusCode, 200);
+    const rawSetCookie = String(loginRes.headers['set-cookie']);
+    const cookiePair = rawSetCookie.split(';')[0]!;
+
+    const adminStatus = await app.inject({
+      method: 'GET',
+      url: '/api/auth/status',
+      headers: { cookie: cookiePair },
+    });
+    assert.deepEqual(adminStatus.json(), {
+      authRequired: true,
+      authenticated: true,
+      misconfiguredPublicHost: false,
+      publicReadOnly: false,
+    });
+
+    const createRes = await app.inject({
+      method: 'POST',
+      url: '/api/runs',
+      headers: { cookie: cookiePair },
+      payload: { name: 'Unlocked Run', seed: 99, tasksPerCategory: 1, counterfactualPairs: 0, warmupCount: 0 },
+    });
+    assert.equal(createRes.statusCode, 201);
+  } finally {
+    await app.close();
+    db.close();
+    rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    if (prevHost === undefined) delete process.env.HOST;
+    else process.env.HOST = prevHost;
+    if (prevToken === undefined) delete process.env.SIGHTLINE_ADMIN_TOKEN;
+    else process.env.SIGHTLINE_ADMIN_TOKEN = prevToken;
+    if (prevReadOnly === undefined) delete process.env.SIGHTLINE_PUBLIC_READONLY;
+    else process.env.SIGHTLINE_PUBLIC_READONLY = prevReadOnly;
   }
 });
